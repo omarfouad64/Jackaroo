@@ -27,6 +27,8 @@ public class Game implements GameManager {
 	private final ArrayList<Card> firePit;
 	private int currentPlayerIndex;
 	private int turn;
+	private int roundNumber = 1;
+	private final int[] skippedTurns = new int[4];
 	
 	public Game(String playerName) throws IOException {
 		ArrayList<Colour> shuffledColours = new ArrayList<>();
@@ -35,6 +37,9 @@ public class Game implements GameManager {
         this.board = new Board(shuffledColours, this);
         
         Deck.loadCardPool(this.board, this);
+        if (Deck.getPoolSize() < 16) {
+            throw new IOException("Cards.csv must supply at least sixteen cards to start a match.");
+        }
         
         this.players = new ArrayList<>();
         Player humanPlayer = new Player(playerName, shuffledColours.get(0));
@@ -77,6 +82,7 @@ public class Game implements GameManager {
 		}
 	}
 
+	/** The hand/turn comparison from the Milestone 2 API. */
 	public boolean canPlayTurn() {
 	    int cardsInHand = players.get(currentPlayerIndex).getHand().size();
 	    if (cardsInHand == turn) {
@@ -85,23 +91,34 @@ public class Game implements GameManager {
 	    return false;
 
 	}
-	
+
+	public boolean isTurnSkipped() {
+		return skippedTurns[currentPlayerIndex] > 0 || players.get(currentPlayerIndex).getHand().isEmpty();
+	}
+
 	public void playPlayerTurn() throws GameException {
-		if (canPlayTurn()) {
+		board.clearTrapHits();
+		if (isTurnSkipped()) {
 			throw new IllegalMovementException("Player cannot play this turn.");
 		}
 		players.get(currentPlayerIndex).play();
 	}
 
 	public void endPlayerTurn() {
-		firePit.add(players.get(currentPlayerIndex).getSelectedCard());
-		for (int i = 0  ; i < players.get(currentPlayerIndex).getHand().size() ; i++) {
-			if (players.get(currentPlayerIndex).getHand().get(i) != null && players.get(currentPlayerIndex).getHand().get(i) == players.get(currentPlayerIndex).getSelectedCard()) {
-				players.get(currentPlayerIndex).getHand().remove(i);
-				break;
+		Player active = players.get(currentPlayerIndex);
+		if (skippedTurns[currentPlayerIndex] > 0) {
+			skippedTurns[currentPlayerIndex]--;
+		} else {
+			Card card = active.getSelectedCard();
+			// A pass without a card still spends one card from this hand.
+			if ((card == null || !active.getHand().contains(card)) && !active.getHand().isEmpty()) {
+				card = active.getHand().get(0);
+			}
+			if (card != null && active.getHand().remove(card)) {
+				firePit.add(card);
 			}
 		}
-		players.get(currentPlayerIndex).deselectAll();
+		active.deselectAll();
 		currentPlayerIndex++;
 		if (currentPlayerIndex == 4) {
 			currentPlayerIndex = 0;
@@ -111,6 +128,7 @@ public class Game implements GameManager {
 		}
 		if (turn == 4) {
 			turn = 0;
+			roundNumber++;
 			for (Player player : players) {
 				if (Deck.getPoolSize() < 4) {
 				    Deck.refillPool(firePit);
@@ -143,14 +161,18 @@ public class Game implements GameManager {
 	}
 
 	public void fieldMarble() throws CannotFieldException, IllegalDestroyException {
-		if (players.get(currentPlayerIndex).getMarbles().isEmpty()) {
+		fieldMarble(getActivePlayerColour());
+	}
+
+	public void fieldMarble(Colour colour) throws CannotFieldException, IllegalDestroyException {
+		Player player = players.stream().filter(candidate -> candidate.getColour() == colour)
+				.findFirst().orElseThrow(() -> new CannotFieldException("Choose a player to field a marble."));
+		Marble marble = player.getOneMarble();
+		if (marble == null) {
 			throw new CannotFieldException("No marbles available to field!");
 		}
-		if (players.get(currentPlayerIndex).getMarbles().get(0) == null) {
-			throw new CannotFieldException("Selected marble is null!");
-		}
-		board.sendToBase(players.get(currentPlayerIndex).getMarbles().get(0));
-		players.get(currentPlayerIndex).getMarbles().remove(players.get(currentPlayerIndex).getMarbles().get(0));
+		board.sendToBase(marble);
+		player.getMarbles().remove(marble);
 	}
 
 	public void discardCard(Colour colour) throws CannotDiscardException {
@@ -169,6 +191,7 @@ public class Game implements GameManager {
 				int randomIndex = r.nextInt(players.get(i).getHand().size());
 				firePit.add(players.get(i).getHand().get(randomIndex));
 				players.get(i).getHand().remove(randomIndex);
+				skippedTurns[i]++;
 				break;
 			}
 		}
@@ -186,6 +209,11 @@ public class Game implements GameManager {
 		int randomIndex = r.nextInt(players.get(randomPlayer).getHand().size());
 		firePit.add(players.get(randomPlayer).getHand().get(randomIndex));
 		players.get(randomPlayer).getHand().remove(randomIndex);
+		skippedTurns[randomPlayer]++;
+	}
+
+	public int getRoundNumber() {
+		return roundNumber;
 	}
 
 	public Colour getActivePlayerColour() {
