@@ -155,6 +155,7 @@
 .card-name { -fx-font-size: 12px; -fx-font-weight: bold; }
 .card-detail-title { -fx-font-family: "Georgia"; -fx-font-size: 23px; }
 .card-detail { -fx-font-size: 14px; -fx-text-fill: #d5dece; -fx-min-height: 20px; }
+.card-instruction { -fx-font-size: 13px; -fx-text-fill: #efd391; }
 .selection-summary { -fx-font-size: 13px; -fx-text-fill: #e0b981; }
 
 .notice-overlay { -fx-background-color: #071919bb; }
