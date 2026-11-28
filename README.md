@@ -1,6 +1,22 @@
-# Jackaroo
+# Jackaroo · The Inlay Circuit
 
-Jackaroo is a card-driven marble race in Java. You play against three computer-controlled opponents and race to move all four marbles of your colour into your safe zone. The cards in your hand determine how far you can move and when you can disrupt an opponent. This single-player variant follows the rules from the German University in Cairo's CSEN 401 Computer Programming Lab, Spring 2025. [Game specification](docs/reference-cache/Game%20Description.md)
+The Inlay Circuit is a single-player JavaFX adaptation of Jackaroo. You compete against three computer-controlled opponents to move all four marbles of your colour into your safe zone. The cards in your hand determine how far you can move and when you can disrupt an opponent. The project follows the German University in Cairo's CSEN 401 Computer Programming Lab specification for Spring 2025. [Game specification](docs/reference-cache/Game%20Description.md)
+
+## Run the game
+
+Install a **JDK 17 or newer** and make sure `java` and `javac` are available in your terminal. From the repository root on Windows, run:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ./Jackaroo/play.ps1
+```
+
+The first run downloads JavaFX 21 from Maven Central, checks the published checksums, and builds the application. The launcher sets the working directory to the one containing `Cards.csv`. Append `-BuildOnly` to compile without opening a window. On macOS or Linux with PowerShell 7, use `pwsh -NoProfile -File ./Jackaroo/play.ps1`. The launcher supports x64 Windows and x64 or ARM64 macOS and Linux. Linux requires a graphical session with GTK 3.
+
+Enter your name, select **Start match**, then choose a card from the hand at the bottom of the table. Select marbles on the board or with the marble picker. Use **Play card** to submit an action. The match log reports CPU moves, discards, and trap hits while the table shows who plays next.
+
+![Jackaroo table with a selected Seven, two numbered marbles, and the current turn sidebar](docs/screenshots/match-table.png)
+
+[View the main menu](docs/screenshots/main-menu.png)
 
 ## How to play
 
@@ -22,18 +38,27 @@ Jackaroo is a card-driven marble race in Java. You play against three computer-c
 
 The course specification includes the full card table and the exceptions for blocked paths, bases and safe-zone entries. [Card actions](docs/reference-cache/Game%20Description.md#figure-4-text)
 
-## Project status
+### Table controls
 
-You can compile the Java engine, start a game in JShell and inspect its state. A playable launcher and fixes to the human turn lifecycle are pending.
-
-| Area | Current implementation |
+| Control | Action |
 | --- | --- |
-| Game setup | `new Game(playerName)` assigns four colours, creates the board, loads the CSV deck and deals the opening hands. |
-| Board and cards | The engine models track, base, entry and safe cells, eight relocating traps, fielding, movement, swapping, destruction and saving. The deck contains 102 cards by frequency, including Burner and Saver. |
-| Players and turns | The model includes human card and marble selection, randomized CPU actions, a fire pit, redealing and a win check. The human turn has the two known issues below. |
-| Player interface | Milestone 3 specifies a JavaFX application. The repository currently exposes the engine through Java and the tests. There is no playable application launcher. |
+| Click a card or marble again | Deselect that item. Numbered rings show the order of selected marbles. |
+| Marble picker | Select a piece by colour and location using the keyboard or mouse. |
+| Seven split | Choose how many of the seven steps go to the first selected marble. The second receives the remainder. |
+| **Discard** | Send the selected card to the fire pit and advance the turn. |
+| **Clear** or **Esc** | Clear the selection. Esc also closes a popup. |
+| **F** | Use an Ace or King from your hand to field a marble. |
+| **Ctrl/⌘ + 1–4** | During the human turn, field a marble for the numbered seat. This course demonstration shortcut bypasses card consumption and keeps the current turn. |
 
-**Known gameplay limitation.** The human player's validation compares card display names against a hard-coded list. All 15 names in the shipped deck fall outside that list. For example, a dealt Nine raises an invalid-card-type error before its marble selection is checked. There is a second issue after a successful human action: playing an Ace constructed with an accepted name fields the marble, but clears the selection too early. Ending the turn leaves the Ace in hand and adds `null` to the fire pit. Both behaviors were reproduced independently of the milestone suites. [Player](Jackaroo/src/model/player/Player.java) · [Game](Jackaroo/src/engine/Game.java) · [MS2 §§2.5 and 2.7](docs/reference-cache/MS2/Milestone%202%20Description.md)
+The board shows all home and safe zones, the top card in the fire pit, and a marker where a trap was triggered. The seat list shows every player's colour, remaining hand size, and safe-zone progress. CPU hands and the deck remain concealed. The winner screen offers a rematch or a return to the main menu. The menu reserves **Sound settings** for a future audio feature.
+
+## Architecture
+
+- **Model.** `engine.Game`, `Board`, players, and cards own the rules and match state. The engine builds and tests without JavaFX. The Seven split rolls back if either part is invalid, and the board reports trap hits to the controller.
+- **View.** The JavaFX menu and table render the board, hand, and status. Original JavaFX drawing code creates the inlays, track, and marbles. The layout scales to the desktop window.
+- **Controller.** `MatchController` translates mouse and keyboard input into model actions, paces CPU turns, and presents errors and match results. It cancels queued turns when leaving the current match.
+
+The visual direction uses Mini Metro's clarity of routes and Azul's emphasis on contrasting game pieces as broad references. The Inlay Circuit uses original board artwork, layout, colours, and controls. [Mini Metro](https://dinopoloclub.com/games/mini-metro/) · [Azul](https://en.boardgamearena.com/gamepanel?game=azul)
 
 ## Inspect the engine
 
@@ -61,7 +86,7 @@ Enter `/exit` to leave JShell and `Set-Location ..` in PowerShell to return to t
 
 ## Build and test
 
-Use a JDK 17 or later with `java` and `javac` on the path. The test runner compiles for Java 17. From the **repository root** on Windows, use the built-in Windows PowerShell 5.1. The first command runs all four supplied JUnit 4 suites and the second selects one.
+The test runner compiles the engine for Java 17. From the **repository root** on Windows, run the supplied JUnit 4 suites and the gameplay regressions, or select one suite.
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ./Jackaroo/test.ps1
@@ -78,9 +103,10 @@ On the first run, the script downloads JUnit 4.13.2 and Hamcrest Core 1.3 from M
 | Milestone 1 private | 122 |
 | Milestone 2 public | 222 |
 | Milestone 2 private | 106 |
-| **Total** | **702** |
+| Live gameplay regressions | 4 |
+| **Total** | **706** |
 
-Verified locally on Windows with JDK 25.0.5.1 targeting Java 17. The installed VS Code Java language server also imported the project and reported zero errors across all four test files. The compiler emitted warnings about reflection and unchecked operations in the supplied test sources.
+Verified locally on Windows with JDK 25.0.5.1 targeting Java 17. The compiler emits reflection and unchecked-operation warnings from the supplied suites. The desktop verification covers startup, paced CPU turns, ordered marble selection, split movement, trap feedback, invalid-action recovery, victory, and rematch.
 
 **VS Code.** Open the repository root with Java language support and Test Runner for Java installed. Use **Run Test** in the Testing view for a suite or run the **Run all milestone tests** task for the same check as the terminal command. The Java test pre-launch task copies `Cards.csv` to an isolated working directory. On Windows both tasks launch the built-in Windows PowerShell by its absolute system path. If VS Code is still waiting on a fixture task that failed to start, select **Abort**, run **Developer: Reload Window** and retry. For stale `org.junit` import errors, use **Java: Clean Java Language Server Workspace** and let the project reimport. [Project classpath](Jackaroo/.classpath) · [Workspace tasks](.vscode/tasks.json)
 
@@ -99,13 +125,17 @@ If you hear a repeating sound while VS Code waits for a test launch, use **Help:
 └── Jackaroo/
     ├── .project, .classpath  Java project and dependencies for Eclipse/JDT
     ├── Cards.csv             Runtime deck
+    ├── play.ps1              JavaFX build and launch command
     ├── test.ps1              Command-line build and milestone test runner
+    ├── gui/
+    │   ├── src/              JavaFX entry point, views, and controller
+    │   └── resources/        Table and menu styles
     ├── src/
     │   ├── engine/           Game, turns and game manager interface
     │   │   └── board/        Board operations, cells and safe zones
     │   ├── model/            Colours, players, marbles, deck and card classes
     │   ├── exception/        Selection and action exceptions
-    │   └── test/             Four active JUnit 4 suites
+    │   └── test/             Four supplied JUnit suites and live gameplay regressions
     └── ref/
         ├── Game Description.pdf
         ├── CPU.java          Supplied CPU implementation
