@@ -69,7 +69,7 @@ public final class MatchController implements GameView.Actions {
     private Runnable dismiss;
     private String playerName = "";
     private String status = "";
-    private int split = 3;
+    private Integer split;
 
     public MatchController(Stage stage) {
         this.stage = stage;
@@ -171,26 +171,27 @@ public final class MatchController implements GameView.Actions {
 
     @Override
     public void playCard() {
-        if (!interactive() || selected == null) return;
-        Card chosen = selected;
+        if (!interactive()) return;
+        attempt(selected, marbles, split);
+    }
+
+    private void attempt(Card chosen, List<Marble> pieces, Integer distance) {
+        TurnGuide.Cue cue = TurnGuide.assess(chosen, pieces, distance);
+        if (cue.problem() != null) {
+            retry(cue.problem());
+            return;
+        }
+        int oldSplit = game.getBoard().getSplitDistance();
         try {
             game.deselectAll();
             game.selectCard(chosen);
-            for (Marble marble : marbles) game.selectMarble(marble);
-            game.editSplitDistance(split);
-        } catch (GameException invalidSelection) {
-            notice("Check your selection", invalidSelection.getMessage(), "Continue", this::closeNotice, null, null);
-            return;
-        }
-
-        try {
+            for (Marble marble : pieces) game.selectMarble(marble);
+            if (distance != null) game.editSplitDistance(distance);
             game.playPlayerTurn();
         } catch (GameException invalidAction) {
-            game.endPlayerTurn();
-            recordCompletedTurn("You discarded " + cardName(chosen) + " after an invalid move.", List.of());
-            notice("That move could not be played", invalidAction.getMessage() + "\n\n" +
-                    cardName(chosen) + " went to the fire pit. Play continues with " + activePlayer().getName() + ".",
-                    "Continue", this::closeNotice, null, null);
+            game.deselectAll();
+            game.getBoard().setSplitDistance(oldSplit);
+            retry(invalidAction.getMessage() + "\n\nAdjust your selection, choose another card, or discard to pass.");
             return;
         }
         completeTurn("You played " + cardName(chosen) + ".", game.getBoard().getTrapHits());
@@ -198,14 +199,28 @@ public final class MatchController implements GameView.Actions {
 
     @Override
     public void discardCard() {
-        if (!interactive() || selected == null) return;
+        if (!interactive()) return;
         Card chosen = selected;
+        if (chosen == null) {
+            retry("Select the card you want to discard first.");
+            return;
+        }
+        notice("Discard " + cardName(chosen) + "?", "The card goes to the fire pit and your turn ends.",
+                "Discard and pass", () -> pass(chosen), "Keep playing", this::closeNotice);
+    }
+
+    private void pass(Card chosen) {
         try {
+            game.deselectAll();
             game.selectCard(chosen);
             completeTurn("You discarded " + cardName(chosen) + ".", List.of());
         } catch (GameException invalidSelection) {
-            notice("Could not discard", invalidSelection.getMessage(), "Continue", this::closeNotice, null, null);
+            retry(invalidSelection.getMessage());
         }
+    }
+
+    private void retry(String message) {
+        notice("Your turn is still open", message, "Back to your turn", this::closeNotice, null, null);
     }
 
     @Override
@@ -244,9 +259,7 @@ public final class MatchController implements GameView.Actions {
                     "Continue", this::closeNotice, null, null);
             return;
         }
-        selected = field;
-        marbles.clear();
-        playCard();
+        attempt(field, List.of(), null);
     }
 
     private void shortcutField(int seat) {
@@ -315,7 +328,7 @@ public final class MatchController implements GameView.Actions {
     private void clearInput() {
         selected = null;
         marbles.clear();
-        split = 3;
+        split = null;
     }
 
     private Player activePlayer() {
@@ -330,8 +343,9 @@ public final class MatchController implements GameView.Actions {
 
     private void refresh() {
         if (match != null) {
+            TurnGuide.Cue cue = TurnGuide.assess(selected, marbles, split);
             match.render(new GameView.State(game, selected, List.copyOf(marbles), split, interactive(),
-                    status, List.copyOf(journal), lastTraps));
+                    status, List.copyOf(journal), lastTraps, cue.instruction(), cue.button()));
         }
     }
 
