@@ -37,8 +37,8 @@ public final class GameView extends BorderPane {
         void requestMenu();
     }
 
-    public record State(Game game, Card card, List<Marble> marbles, int split, boolean interactive,
-                        String status, List<String> journal, List<TrapHit> traps) {}
+    public record State(Game game, Card card, List<Marble> marbles, Integer split, boolean interactive,
+                        String status, List<String> journal, List<TrapHit> traps, String instruction, String action) {}
 
     private record Piece(Marble marble, String location) {
         @Override
@@ -59,6 +59,7 @@ public final class GameView extends BorderPane {
     private final Label status = label("", "turn-status");
     private final Label cardTitle = label("", "card-detail-title");
     private final Label cardDetail = label("", "card-detail");
+    private final Label instruction = label("", "card-instruction");
     private final Label selection = label("", "selection-summary");
     private final ComboBox<Integer> split = new ComboBox<>();
     private final ComboBox<Piece> piecePicker = new ComboBox<>();
@@ -81,9 +82,12 @@ public final class GameView extends BorderPane {
         status.setId("turn-status");
         status.setWrapText(true);
         cardDetail.setWrapText(true);
+        instruction.setWrapText(true);
+        instruction.setId("turn-instruction");
 
         split.getItems().setAll(1, 2, 3, 4, 5, 6);
         split.setId("split-distance");
+        split.setPromptText("Steps for #1");
         split.setAccessibleText("First marble steps for a Seven split");
         split.setOnAction(event -> {
             if (!updating && split.getValue() != null) actions.changeSplit(split.getValue());
@@ -139,7 +143,7 @@ public final class GameView extends BorderPane {
         pickers.setAlignment(Pos.CENTER_LEFT);
         HBox buttons = new HBox(8, play, discard, clear);
         buttons.setAlignment(Pos.CENTER_LEFT);
-        VBox controls = new VBox(7, cardTitle, cardDetail, pickers, buttons);
+        VBox controls = new VBox(5, cardTitle, cardDetail, instruction, pickers, buttons);
         controls.getStyleClass().add("card-controls");
         HBox.setHgrow(controls, Priority.ALWAYS);
         HBox footer = new HBox(20, handPanel, controls);
@@ -172,19 +176,21 @@ public final class GameView extends BorderPane {
                     .map(card -> cardButton(card, card == state.card(), state.interactive())).toList());
             if (state.card() == null) {
                 cardTitle.setText("Choose a card");
-                cardDetail.setText("Select marbles on the board or with the picker. Fielding and forced discards use no marbles.");
+                cardDetail.setText("");
             } else {
                 cardTitle.setText(CardFace.detail(state.card()));
                 cardDetail.setText(state.card().getDescription());
             }
+            instruction.setText(state.instruction());
             selection.setText(state.marbles().isEmpty() ? "" : state.marbles().size() + " selected");
             split.setValue(state.split());
-            splitPair.setText(state.split() + " + " + (7 - state.split()));
-            boolean seven = state.card() instanceof Seven;
+            splitPair.setText(state.split() == null ? "" : state.split() + " + " + (7 - state.split()));
+            boolean seven = state.card() instanceof Seven && state.marbles().size() == 2;
             splitGroup.setVisible(seven);
             splitGroup.setManaged(seven);
             split.setDisable(!state.interactive());
-            play.setDisable(!state.interactive() || state.card() == null);
+            play.setText(state.action());
+            play.setDisable(!state.interactive());
             discard.setDisable(!state.interactive() || state.card() == null);
             clear.setDisable(!state.interactive() || (state.card() == null && state.marbles().isEmpty()));
             piecePicker.getSelectionModel().clearSelection();
