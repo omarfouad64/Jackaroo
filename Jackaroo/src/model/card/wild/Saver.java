@@ -15,8 +15,8 @@ public class Saver extends Wild {
 	}
 	
 	public void act(ArrayList<Marble> marbles) throws ActionException, InvalidMarbleException {
-		if (!boardManager.getActionableMarbles().contains(marbles.get(0))) {
-			throw new InvalidMarbleException("ay 7aga");
+		if (!boardManager.isOnTrack(marbles.get(0)) || !validateMarbleColours(marbles)) {
+			throw new InvalidMarbleException("Saver requires one of your marbles on the track.");
 		}
 		boardManager.sendToSafe(marbles.get(0));
 	}

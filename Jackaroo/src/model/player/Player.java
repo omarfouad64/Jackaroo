@@ -1,8 +1,6 @@
 package model.player;
 
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
 
 import exception.GameException;
 import exception.InvalidCardException;
@@ -66,17 +64,6 @@ public class Player {
 	    if (selectedCard == null) {
 	        throw new InvalidCardException("No card selected");
 	    }
-	    String cardName = selectedCard.getName().trim().toLowerCase();
-	    List<String> validCardNames = Arrays.asList(
-	            "ace card", "five card", "four card", "jack card",
-	            "king card", "queen card", "seven card", "standard", 
-	            "ten card", "burner", "saver"
-	        );
-
-	    if (!validCardNames.contains(cardName)) {
-	        throw new InvalidMarbleException("Invalid card type: " + selectedCard.getName());
-	    }
-
 	    if (!selectedCard.validateMarbleSize(selectedMarbles)) {
 	        throw new InvalidMarbleException("Invalid marble size for " + selectedCard.getName());
 	    }
@@ -85,7 +72,6 @@ public class Player {
 	        throw new InvalidMarbleException("Invalid marble colours for selected card");
 	    }
 	    selectedCard.act(selectedMarbles);
-	    deselectAll();
 	}
 
 	public ArrayList<Card> getHand() {

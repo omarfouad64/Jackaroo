@@ -3,7 +3,6 @@ package engine.board;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
-import java.util.stream.Collectors;
 
 import engine.GameManager;
 import exception.CannotFieldException;
@@ -19,6 +18,17 @@ public class Board implements BoardManager{
 	 private final ArrayList<Cell> track;
 	 private final ArrayList<SafeZone> safeZones;
 	 private int splitDistance;
+	 private final ArrayList<TrapHit> trapHits = new ArrayList<>();
+	 private List<Marble> pendingHome;
+
+	 public record TrapHit(int trackIndex, Colour colour) {}
+
+	 private record CellState(Cell cell, Marble marble, boolean trap) {
+		 void restore() {
+			 cell.setMarble(marble);
+			 cell.setTrap(trap);
+		 }
+	 }
 
 	public Board(ArrayList<Colour> colourOrder, GameManager gameManager) {
 		super();
@@ -53,9 +63,13 @@ public class Board implements BoardManager{
 	}
 
 	private void assignTrapCell() {
+		assignTrapCell(null);
+	}
+
+	private void assignTrapCell(Cell previous) {
 	    List<Cell> validCells = track.stream()
-	        .filter(cell -> cell.getCellType() == CellType.NORMAL && !cell.isTrap())
-	        .collect(Collectors.toList());
+	        .filter(cell -> cell != previous && cell.getCellType() == CellType.NORMAL && !cell.isTrap())
+	        .toList();
 
 	    if (validCells.isEmpty()) return;
 
@@ -197,10 +211,6 @@ public class Board implements BoardManager{
 					throw new IllegalMovementException("Path is blocked by more than one marble.");
 				}
 			}
-			if (marble.getColour().equals(gameManager.getActivePlayerColour()) &&
-			        track.get(getEntryPosition(marble.getColour())).getMarble() != null) {
-			    throw new IllegalMovementException("Safe Zone entry is blocked.");
-			}
 		}
 		for (int i = 1 ; i < fullPath.size() ; i++) {
 			if (fullPath.get(i).getCellType() == CellType.BASE) {
@@ -214,6 +224,9 @@ public class Board implements BoardManager{
 	}
 
 	private void move(Marble marble, ArrayList<Cell> fullPath , boolean destroy) throws IllegalDestroyException {
+		if (fullPath.size() < 2) {
+			return;
+		}
 		if (destroy) {
 			for (int i = 1 ; i < fullPath.size() ; i++) {
 				if (fullPath.get(i).getMarble() != null) {
@@ -221,13 +234,15 @@ public class Board implements BoardManager{
 				}
 			}
 		}
-		if (fullPath.get(fullPath.size() - 1).isTrap()) {
+		Cell target = fullPath.get(fullPath.size() - 1);
+		if (target.isTrap()) {
 			destroyMarble(marble);
-			if (fullPath.get(fullPath.size() - 1).getMarble() != null) {
-				destroyMarble(fullPath.get(fullPath.size() - 1).getMarble());
+			if (target.getMarble() != null) {
+				destroyMarble(target.getMarble());
 			}
-			fullPath.get(fullPath.size() - 1).setTrap(false);
-			assignTrapCell();
+			target.setTrap(false);
+			assignTrapCell(target);
+			trapHits.add(new TrapHit(track.indexOf(target), marble.getColour()));
 			return;
 		}
 		else {
@@ -274,12 +289,16 @@ public class Board implements BoardManager{
 	}
 
 	private void validateFielding(Cell occupiedBaseCell) throws CannotFieldException {
+		validateFielding(occupiedBaseCell, gameManager.getActivePlayerColour());
+	}
+
+	private void validateFielding(Cell occupiedBaseCell, Colour owner) throws CannotFieldException {
 	    if (occupiedBaseCell == null) {
 	        throw new CannotFieldException("Base Cell does not exist.");
 	    }
 		Marble marbleInBaseCell = occupiedBaseCell.getMarble();
 		if (marbleInBaseCell != null) {
-			if (marbleInBaseCell.getColour().equals(gameManager.getActivePlayerColour())) {
+			if (marbleInBaseCell.getColour() == owner) {
 	                throw new CannotFieldException("A marble of the same color is already in the Base Cell.");
 	        }
 	    }
@@ -295,9 +314,45 @@ public class Board implements BoardManager{
 	}
 
 	public void moveBy(Marble marble, int steps, boolean destroy) throws IllegalMovementException, IllegalDestroyException {
-		validateSteps(marble, steps);
-		validatePath(marble, validateSteps(marble, steps), destroy);
-		move(marble, validateSteps(marble, steps), destroy);
+		ArrayList<Cell> path = validateSteps(marble, steps);
+		validatePath(marble, path, destroy);
+		move(marble, path, destroy);
+	}
+
+	@Override
+	public void moveSplit(Marble first, Marble second) throws IllegalMovementException, IllegalDestroyException {
+		// The second path depends on the first move. Defer captures until both moves are legal.
+		List<CellState> before = new ArrayList<>();
+		track.forEach(cell -> before.add(new CellState(cell, cell.getMarble(), cell.isTrap())));
+		safeZones.forEach(zone -> zone.getCells().forEach(
+				cell -> before.add(new CellState(cell, cell.getMarble(), cell.isTrap()))));
+		int previousHits = trapHits.size();
+		List<Marble> captured = new ArrayList<>();
+		pendingHome = captured;
+		try {
+			moveBy(first, splitDistance, false);
+			moveBy(second, 7 - splitDistance, false);
+		} catch (IllegalMovementException | IllegalDestroyException | RuntimeException failure) {
+			before.forEach(CellState::restore);
+			trapHits.subList(previousHits, trapHits.size()).clear();
+			throw failure;
+		} finally {
+			pendingHome = null;
+		}
+		captured.forEach(gameManager::sendHome);
+	}
+
+	@Override
+	public boolean isOnTrack(Marble marble) {
+		return getPositionInPath(track, marble) != -1;
+	}
+
+	public List<TrapHit> getTrapHits() {
+		return List.copyOf(trapHits);
+	}
+
+	public void clearTrapHits() {
+		trapHits.clear();
 	}
 
 	public void swap(Marble marble_1, Marble marble_2) throws IllegalSwapException {
@@ -320,7 +375,11 @@ public class Board implements BoardManager{
 	    if (!marble.getColour().equals(gameManager.getActivePlayerColour())) {
 	        validateDestroy(positionInPath);
 	    }
-		gameManager.sendHome(marble);
+		if (pendingHome == null) {
+			gameManager.sendHome(marble);
+		} else {
+			pendingHome.add(marble);
+		}
 		track.get(positionInPath).setMarble(null);
 	}
 
@@ -330,7 +389,7 @@ public class Board implements BoardManager{
 			track.get(baseCellPosition).setMarble(marble);
 		}
 		else {
-			validateFielding(track.get(baseCellPosition));
+			validateFielding(track.get(baseCellPosition), marble.getColour());
 			destroyMarble(track.get(baseCellPosition).getMarble());
 			track.get(baseCellPosition).setMarble(marble);
 		}
@@ -340,23 +399,20 @@ public class Board implements BoardManager{
 	    int positionOnTrack = getPositionInPath(track, marble);
 	    int positionOnSafeZone = getPositionInPath(getSafeZone(marble.getColour()), marble);
 	    validateSaving(positionOnSafeZone, positionOnTrack);
-	    List<Cell> cells = getSafeZone(marble.getColour());
-		Random r = new Random();
-		int randomIndex = r.nextInt(getSafeZone(marble.getColour()).size());
-	    while (randomIndex < cells.size() && cells.get(randomIndex).getMarble() != null) {
-	    	randomIndex = r.nextInt(getSafeZone(marble.getColour()).size());
+	    List<Cell> empty = getSafeZone(marble.getColour()).stream()
+				.filter(cell -> cell.getMarble() == null).toList();
+	    if (empty.isEmpty()) {
+	        throw new InvalidMarbleException("There is no empty cell in your safe zone.");
 	    }
 	    track.get(positionOnTrack).setMarble(null);
-	    cells.get(randomIndex).setMarble(marble);
+	    empty.get(new Random().nextInt(empty.size())).setMarble(marble);
 	}
 
 	public ArrayList<Marble> getActionableMarbles() {
 		ArrayList<Marble> actionableMarbles = new ArrayList<>();
 		for (int i = 0 ; i < track.size() ; i++) {
 			if (track.get(i).getMarble() != null) {
-				if (track.get(i).getMarble().getColour() == gameManager.getActivePlayerColour()) {
-					actionableMarbles.add(track.get(i).getMarble());
-				}
+				actionableMarbles.add(track.get(i).getMarble());
 			}
 		}
 		for (int i = 0 ; i < getSafeZone(gameManager.getActivePlayerColour()).size() ; i++) {

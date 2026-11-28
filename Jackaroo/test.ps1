@@ -1,10 +1,10 @@
 [CmdletBinding()]
 param(
     [ValidateSet('Milestone1PublicTests', 'Milestone1PrivateTests',
-                 'Milestone2PublicTests', 'Milestone2PrivateTests')]
+                 'Milestone2PublicTests', 'Milestone2PrivateTests', 'GameplayRegressionTests')]
     [string[]] $Suite = @(
         'Milestone1PublicTests', 'Milestone1PrivateTests',
-        'Milestone2PublicTests', 'Milestone2PrivateTests'
+        'Milestone2PublicTests', 'Milestone2PrivateTests', 'GameplayRegressionTests'
     ),
     [switch] $PrepareEditorFixture
 )

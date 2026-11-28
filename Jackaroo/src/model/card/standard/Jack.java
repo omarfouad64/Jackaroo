@@ -22,7 +22,9 @@ public class Jack extends Standard {
 			return marbles.get(0).getColour() == gameManager.getActivePlayerColour();
 		}
 		else {
-			return marbles.get(0).getColour() != marbles.get(1).getColour();
+			return marbles.size() == 2 &&
+					((marbles.get(0).getColour() == gameManager.getActivePlayerColour()) ^
+					 (marbles.get(1).getColour() == gameManager.getActivePlayerColour()));
 		}
 	}
 
