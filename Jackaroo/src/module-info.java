@@ -1,9 +1,0 @@
-/**
- * 
- */
-/**
- * 
- */
-module Jackaroo {
-    requires junit;
-}
