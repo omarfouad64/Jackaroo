@@ -23,7 +23,7 @@ Enter your name, select **Start match**, then choose a card from the hand at the
 1. **Set up the board.** Each player starts with four marbles in their home zone and draws four cards from a shared 102-card deck. Each colour has its own base, which is the point where its marbles enter the circular 100-cell track. Eight randomly placed traps occupy ordinary track cells.
 2. **Put a marble on the track.** Play an Ace or King without selecting a marble to move one from your home zone to your base. If one of your own marbles already occupies that base, move it first.
 3. **Take turns clockwise.** Play one card and select any marbles its action requires. An ordinary card moves one of your marbles forward by its rank. You generally cannot pass one of your own marbles or an opponent protected on their own base. Landing on an eligible opponent sends their marble home. Landing on a trap sends your marble home and relocates the trap.
-4. **End the turn.** Played and discarded cards go to the fire pit. If a chosen action is invalid, the card is discarded and play proceeds. Some cards remove a card from an opponent's hand and cause that opponent to skip a turn. At the start of each round, players receive four cards. The fire pit replenishes the deck when needed.
+4. **End the turn.** A successful play or a confirmed discard sends the card to the fire pit. If an action is incomplete or illegal, the table explains what to change and keeps your turn open. Some cards remove a card from an opponent's hand and cause that opponent to skip a turn. At the start of each round, players receive four cards. The fire pit replenishes the deck when needed.
 5. **Finish in your safe zone.** Its entry is two track cells before your base. You need an exact move to reach an available safe cell. Marbles in the safe zone are protected from opponents and cannot return to the track. The first player to fill all four of their safe cells wins. [Board and movement rules](docs/reference-cache/Game%20Description.md)
 
 ### Special cards
@@ -44,8 +44,8 @@ The course specification includes the full card table and the exceptions for blo
 | --- | --- |
 | Click a card or marble again | Deselect that item. Numbered rings show the order of selected marbles. |
 | Marble picker | Select a piece by colour and location using the keyboard or mouse. |
-| Seven split | Choose how many of the seven steps go to the first selected marble. The second receives the remainder. |
-| **Discard** | Send the selected card to the fire pit and advance the turn. |
+| Seven split | Select two marbles, then choose how many of the seven steps go to the first one. The second receives the remainder. |
+| **Discard** | Confirm that you want to send the selected card to the fire pit and pass the turn. |
 | **Clear** or **Esc** | Clear the selection. Esc also closes a popup. |
 | **F** | Use an Ace or King from your hand to field a marble. |
 | **Ctrl/⌘ + 1–4** | During the human turn, field a marble for the numbered seat. This course demonstration shortcut bypasses card consumption and keeps the current turn. |
