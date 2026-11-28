@@ -1,0 +1,57 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Prepare milestone card fixture",
+            "type": "process",
+            "command": "pwsh",
+            "args": [
+                "-NoProfile",
+                "-NonInteractive",
+                "-File",
+                "${workspaceFolder}/Jackaroo/test.ps1",
+                "-PrepareEditorFixture"
+            ],
+            "windows": {
+                "command": "${env:SystemRoot}/System32/WindowsPowerShell/v1.0/powershell.exe",
+                "args": [
+                    "-NoProfile",
+                    "-NonInteractive",
+                    "-ExecutionPolicy",
+                    "RemoteSigned",
+                    "-File",
+                    "${workspaceFolder}/Jackaroo/test.ps1",
+                    "-PrepareEditorFixture"
+                ]
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "Run all milestone tests",
+            "type": "process",
+            "command": "pwsh",
+            "args": [
+                "-NoProfile",
+                "-NonInteractive",
+                "-File",
+                "${workspaceFolder}/Jackaroo/test.ps1"
+            ],
+            "windows": {
+                "command": "${env:SystemRoot}/System32/WindowsPowerShell/v1.0/powershell.exe",
+                "args": [
+                    "-NoProfile",
+                    "-NonInteractive",
+                    "-ExecutionPolicy",
+                    "RemoteSigned",
+                    "-File",
+                    "${workspaceFolder}/Jackaroo/test.ps1"
+                ]
+            },
+            "group": {
+                "kind": "test",
+                "isDefault": true
+            },
+            "problemMatcher": []
+        }
+    ]
+}

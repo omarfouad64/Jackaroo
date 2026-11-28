@@ -1,0 +1,11 @@
+{
+    "java.project.resourceFilters": [
+        "node_modules",
+        "\\.git",
+        "build"
+    ],
+    "java.test.config": {
+        "workingDirectory": "${workspaceFolder}/Jackaroo/build/milestones/editor",
+        "preLaunchTask": "Prepare milestone card fixture"
+    }
+}
