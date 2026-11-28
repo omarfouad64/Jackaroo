@@ -1,0 +1,12 @@
+# Generated Java builds and local IDE state
+*.class
+*.iml
+.idea/
+.metadata/
+out/
+target/
+build/
+
+# Course roster and its searchable local copy
+/Jackaroo/ref/Other/Updated Project Teams.pdf
+/docs/reference-cache/Other/Updated Project Teams.md

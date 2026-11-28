@@ -1,2 +1,7 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Keep the supplied course materials byte-for-byte across checkouts.
+Jackaroo/ref/** -text
+*.pdf binary
+*.jpeg binary
