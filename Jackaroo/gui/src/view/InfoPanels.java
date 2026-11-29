@@ -6,6 +6,7 @@ import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Tab;
 import javafx.scene.control.TabPane;
 import javafx.scene.layout.HBox;
@@ -37,10 +38,11 @@ public final class InfoPanels {
                         topic("Keyboard", "F fields with a card. Esc clears selections or closes a panel. F11 or Alt+Enter toggles fullscreen. Ctrl/⌘ + 1–4 fields a seat for a board demonstration without spending a card.")));
         sections.setId("play-guide");
         sections.setTabClosingPolicy(TabPane.TabClosingPolicy.UNAVAILABLE);
+        sections.setPrefHeight(370);
         return sections;
     }
 
-    public static VBox settings(int speed, IntConsumer changeSpeed) {
+    public static VBox settings(Playback playback, IntConsumer changeSpeed) {
         ComboBox<Integer> options = new ComboBox<>();
         options.setId("game-speed");
         options.setAccessibleText("Game speed");
@@ -49,7 +51,8 @@ public final class InfoPanels {
             @Override public String toString(Integer value) { return value == null ? "" : value + "×"; }
             @Override public Integer fromString(String value) { throw new UnsupportedOperationException(); }
         });
-        options.setValue(speed);
+        playback.animateDropdown(options);
+        options.setValue(playback.speed());
         options.valueProperty().addListener((property, previous, value) -> {
             if (value != null) changeSpeed.accept(value);
         });
@@ -75,7 +78,11 @@ public final class InfoPanels {
     private static Tab section(String title, VBox... topics) {
         VBox content = new VBox(15, topics);
         content.getStyleClass().add("guide-content");
-        return new Tab(title, content);
+        ScrollPane scroll = new ScrollPane(content);
+        scroll.getStyleClass().add("guide-scroll");
+        scroll.setFitToWidth(true);
+        scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        return new Tab(title, scroll);
     }
 
     private static VBox topic(String title, String text) {
@@ -85,6 +92,7 @@ public final class InfoPanels {
     private static Label wrap(String text) {
         Label label = GameView.label(text, "panel-copy");
         label.setWrapText(true);
+        label.setMinHeight(Region.USE_PREF_SIZE);
         return label;
     }
 }

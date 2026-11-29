@@ -7,14 +7,17 @@ import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
+import javafx.scene.control.TextFormatter;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.shape.Circle;
 import model.Colour;
 
 public final class MenuView extends StackPane {
+    private static final int MAX_NAME_LENGTH = 32;
     private final TextField name = new TextField();
     private final Label error = new Label();
 
@@ -47,17 +50,28 @@ public final class MenuView extends StackPane {
         name.setText(previousName);
         error.getStyleClass().add("menu-error");
         error.setId("name-error");
+        error.setWrapText(true);
+        error.setMinHeight(Region.USE_PREF_SIZE);
+        name.setAccessibleHelp("Use only letters and numbers, with at least two letters and up to 32 characters.");
+        name.setTextFormatter(new TextFormatter<String>(change -> {
+            if (!change.isContentChange()) return change;
+            String problem = characterError(change.getControlNewText());
+            if (problem == null) return change;
+            error.setText(problem);
+            return null;
+        }));
 
         Button launch = new Button("Start match");
         launch.getStyleClass().add("primary");
         launch.setId("start-match");
         Runnable submit = () -> {
-            String input = name.getText().strip();
-            if (input.isEmpty()) {
-                error.setText("Enter a player name to start.");
-                name.requestFocus();
-            } else if (input.length() > 24) {
-                error.setText("Use 24 characters or fewer for your name.");
+            String input = name.getText();
+            String problem = characterError(input);
+            if (problem == null && input.codePoints().filter(Character::isLetter).limit(2).count() < 2) {
+                problem = "Your name needs at least two letters.";
+            }
+            if (problem != null) {
+                error.setText(problem);
                 name.requestFocus();
             } else {
                 error.setText("");
@@ -85,5 +99,15 @@ public final class MenuView extends StackPane {
         stack.setAlignment(Pos.CENTER);
         stack.setMaxSize(645, USE_PREF_SIZE);
         getChildren().setAll(stack);
+    }
+
+    private static String characterError(String input) {
+        if (input.codePointCount(0, input.length()) > MAX_NAME_LENGTH) {
+            return "Use 32 characters or fewer for your name.";
+        }
+        if (!input.codePoints().allMatch(Character::isLetterOrDigit)) {
+            return "Use letters and numbers only, without spaces or punctuation.";
+        }
+        return null;
     }
 }

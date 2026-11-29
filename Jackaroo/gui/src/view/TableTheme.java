@@ -20,13 +20,6 @@ final class TableTheme {
         };
     }
 
-    static String cssColour(Colour colour) {
-        Color paint = marble(colour);
-        return String.format(java.util.Locale.ROOT, "#%02x%02x%02x",
-                Math.round(paint.getRed() * 255), Math.round(paint.getGreen() * 255),
-                Math.round(paint.getBlue() * 255));
-    }
-
     static String colourName(Colour colour) {
         return titleCase(colour.name());
     }
