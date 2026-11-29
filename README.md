@@ -14,13 +14,13 @@ The first run downloads JavaFX 21 from Maven Central, checks the published check
 
 In VS Code, open the repository root and run **Tasks: Run Task → Run Jackaroo Rally** to build and launch the desktop game.
 
-Enter a name using only letters and numbers, with at least two letters and up to 32 characters. Select **Start match**, then choose a card from the hand at the bottom of the table. Select marbles on the board or with the marble picker. Use **Play card** to submit an action. The match log reports plays, discards, and trap hits, and names whose marbles moved or who lost a card and must skip a turn. Scroll the log to review recent turns.
+Enter a name using only letters and numbers, with at least two letters and up to 32 characters. Select **Start match**, then choose a card from the hand at the bottom of the table. Click the marbles you need directly on the board, then use the action button to confirm the play. The match log reports plays, discards, and trap hits, and names whose marbles moved or who lost a card and must skip a turn. Scroll the log to review recent turns.
 
-Press **F11** or **Alt+Enter** to toggle fullscreen. **Settings** is available from both the main menu and the match. Choose **1×**, **2×**, or **4×** game speed. CPUs act after 3.2, 1.6, or 0.8 seconds, respectively. The same multiplier controls visual transitions, including marble movement and dropdowns. The **How to play** button opens the same sectioned guide from either screen.
+Press **F11** or **Alt+Enter** to toggle fullscreen. **Settings** is available from both the main menu and the match. Choose **1×**, **2×**, or **4×** game speed. Before playing a card, each CPU waits 3.2, 1.6, or 0.8 seconds, respectively. The same multiplier controls card and marble motion. The **How to play** button opens the same sectioned guide from either screen.
 
-![Jackaroo Rally table with a selected Seven, two numbered marbles, and the current turn sidebar](docs/screenshots/match-table.png)
+![Omar's turn in Jackaroo Rally with two numbered marbles, the horizontal Seven split choices, and three concealed CPU hands](docs/screenshots/match-table.png)
 
-[View the main menu](docs/screenshots/main-menu.png)
+[View the main menu](docs/screenshots/main-menu.png) · [See a card in flight](docs/screenshots/card-flight.png)
 
 ## How to play
 
@@ -47,15 +47,15 @@ The course specification includes the full card table and the exceptions for blo
 | Control | Action |
 | --- | --- |
 | Click a card or marble again | Deselect that item. Numbered rings show the order of selected marbles. |
-| Marble picker | Select a piece by colour and location using the keyboard or mouse. Highlighted choices carry their selection number. Choose one again to deselect it. |
+| Board | Click a marble on the track or in a safe lane to select it. Click it again to deselect it. |
 | Board Key and position tags | Match the icons to bases, safe entries, home trays, safe cells, and trap hits on the board. Hover a cell for its location. Occupied track cells show numbers from 1 to 100. The **Selected marbles** panel lists each choice in order. |
-| Seven split | Select two marbles, then choose how many of the seven steps go to the first one. The second receives the remainder. |
+| **Seven split** | Select two of your marbles. Hover over or press **Seven split**, then choose 1–6 steps for the first marble from the horizontal row. The second receives the remainder. |
 | **Discard** | Confirm that you want to send the selected card to the fire pit and pass the turn. |
 | **Clear** or **Esc** | Clear the selection. Esc also closes a popup. |
 | **F** | Use an Ace or King from your hand to field a marble. |
 | **Ctrl/⌘ + 1–4** | During the human turn, field a marble for the numbered seat. This course demonstration shortcut bypasses card consumption and keeps the current turn. |
 
-The board shows all home and safe zones, the top card in the fire pit, and a pulse where a trap was triggered. Marbles move across the board, cards lift on hover or selection, and turn changes and panels fade in. The full selected card description stays visible above the controls. The seat list shows every player's colour, remaining hand size, and safe-zone progress. CPU hands and the deck remain concealed. The winner screen offers a rematch or a return to the main menu. **Sound settings** is reserved in Settings for a future audio feature.
+The board shows all home and safe zones, the top card in the fire pit, and a pulse where a trap was triggered. Played cards travel from each seat to the fire pit before the next turn begins. The seat list shows each player's colour, remaining hand size, and safe-zone progress. CPU cards appear face down until played, when the moving card flips to reveal its face. Marbles animate across the board, and hand cards lift on hover or selection. The full selected card description stays visible above the controls. The winner screen offers a rematch or a return to the main menu. **Sound settings** is reserved in Settings for a future audio feature.
 
 ## Architecture
 
@@ -63,7 +63,7 @@ The board shows all home and safe zones, the top card in the fire pit, and a pul
 - **View.** The JavaFX menu and table render the board, hand, and status. Original JavaFX drawing code creates the inlays, track, and marbles. The layout scales to the desktop window.
 - **Controller.** `MatchController` translates mouse and keyboard input into model actions, paces CPU turns, and presents errors and match results. It cancels queued turns when leaving the current match.
 
-Mini Metro and Azul informed route legibility and piece contrast. Balatro informed the speed control and the small motion cues on cards. Rally’s table uses an original teal felt texture with brass lines set outside the play area. Warm highlights mark the active turn and selections, and coral pulses mark trap hits. Piece ownership, selection, and board markers also use names, numbers, and shapes. [Mini Metro](https://dinopoloclub.com/games/mini-metro/) · [Azul](https://en.boardgamearena.com/gamepanel?game=azul) · [Balatro](https://www.playbalatro.com/) · [Colour and attention study](https://pubmed.ncbi.nlm.nih.gov/17324089/) · [W3C use of colour](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html)
+Mini Metro and Azul informed route legibility and piece contrast. Balatro informed the speed control and the small motion cues on cards. Rally’s table uses an original teal felt texture with brass lines set outside the play area. The turn heading, marbles, bases, safe lanes, home trays, and CPU card backs share the same red, blue, green, and yellow seat colours. Numbered rings track selection order, and coral pulses mark trap hits. [Mini Metro](https://dinopoloclub.com/games/mini-metro/) · [Azul](https://en.boardgamearena.com/gamepanel?game=azul) · [Balatro](https://www.playbalatro.com/) · [Colour and attention study](https://pubmed.ncbi.nlm.nih.gov/17324089/) · [W3C use of colour](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html)
 
 ## Inspect the engine
 
@@ -80,7 +80,7 @@ jshell --class-path build/engine
 At the JShell prompt, create a match and inspect the players, your starting hand and the board. Colours, cards and trap locations are randomized at setup.
 
 ```java
-var game = new engine.Game("Nour");
+var game = new engine.Game("Omar");
 game.getPlayers().stream().map(model.player.Player::getName).toList()
 game.getPlayers().get(0).getHand().stream().map(model.card.Card::getName).toList()
 game.getBoard().getTrack().size() // 100
