@@ -1,0 +1,90 @@
+package view;
+
+import java.util.function.IntConsumer;
+
+import javafx.geometry.Pos;
+import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
+import javafx.scene.control.Tab;
+import javafx.scene.control.TabPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.VBox;
+import javafx.util.StringConverter;
+
+public final class InfoPanels {
+    private InfoPanels() {}
+
+    public static TabPane guide() {
+        TabPane sections = new TabPane(
+                section("Setup",
+                        topic("The goal", "Race all four of your marbles into your colour’s safe zone before the three CPU players."),
+                        topic("At the start", "Enter a name and start a match. Each player has four marbles at home and draws four cards."),
+                        topic("Get on the track", "Choose an Ace or King without selecting a marble. Field marble moves one from home to your base. Press F to find a fielding card in your hand.")),
+                section("Your turn",
+                        topic("Choose and prepare", "Select a card, then follow the instruction under its description. Click a marble or use the picker. Click a selected marble again to deselect it. The numbered rings show selection order."),
+                        topic("Play or pass", "The action button names the move you’re trying. If a choice is missing or a move is illegal, read the message and try again. Discard and confirm when you want to pass."),
+                        topic("After you play", "The card goes to the fire pit and play moves clockwise. The seat list marks who is playing and who is next. Players draw fresh hands each round.")),
+                section("Special cards",
+                        topic("Ace, King, Four and Five", "Ace and King can field from home. King can capture along its path. Four moves your marble backwards. Five moves a track marble of either side."),
+                        topic("Seven and Jack", "Select one marble for a straight move. With two of your marbles selected, assign 1–6 steps to marble #1 for a Seven split. Jack swaps one of yours with an eligible opposing marble."),
+                        topic("Ten, Queen, Burner and Saver", "Ten and Queen can force an opponent to discard and skip a turn. Burner sends an opponent’s track marble home. Saver sends one of your track marbles to a vacant safe cell.")),
+                section("Board & shortcuts",
+                        topic("Read the track", "Track positions run 1–100 clockwise. Bases field marbles. Diamonds mark where each safe lane begins. A trap sends a marble home and relocates."),
+                        topic("Finish safely", "Go through your own entry with an exact count. Opponents cannot capture marbles in your safe zone. The first player with four safe marbles wins."),
+                        topic("Keyboard", "F fields with a card. Esc clears selections or closes a panel. F11 or Alt+Enter toggles fullscreen. Ctrl/⌘ + 1–4 fields a seat for a board demonstration without spending a card.")));
+        sections.setId("play-guide");
+        sections.setTabClosingPolicy(TabPane.TabClosingPolicy.UNAVAILABLE);
+        return sections;
+    }
+
+    public static VBox settings(int speed, IntConsumer changeSpeed) {
+        ComboBox<Integer> options = new ComboBox<>();
+        options.setId("game-speed");
+        options.setAccessibleText("Game speed");
+        options.getItems().setAll(1, 2, 4);
+        options.setConverter(new StringConverter<>() {
+            @Override public String toString(Integer value) { return value == null ? "" : value + "×"; }
+            @Override public Integer fromString(String value) { throw new UnsupportedOperationException(); }
+        });
+        options.setValue(speed);
+        options.valueProperty().addListener((property, previous, value) -> {
+            if (value != null) changeSpeed.accept(value);
+        });
+        Label paceTitle = GameView.label("Game speed", "panel-section-title");
+        Label paceHint = wrap("Controls CPU thinking time and the speed of transitions.");
+        VBox paceCopy = new VBox(4, paceTitle, paceHint);
+        Region space = new Region();
+        HBox.setHgrow(space, Priority.ALWAYS);
+        HBox pace = new HBox(12, paceCopy, space, options);
+        pace.setAlignment(Pos.CENTER_LEFT);
+        pace.getStyleClass().add("setting-row");
+
+        Button audio = new Button("Sound settings");
+        audio.setId("sound-settings");
+        audio.setDisable(true);
+        audio.setAccessibleHelp("Audio controls are planned for a later update.");
+        HBox sound = new HBox(12, audio, wrap("Available with the audio update."));
+        sound.setAlignment(Pos.CENTER_LEFT);
+        sound.getStyleClass().add("setting-row");
+        return new VBox(10, pace, sound);
+    }
+
+    private static Tab section(String title, VBox... topics) {
+        VBox content = new VBox(15, topics);
+        content.getStyleClass().add("guide-content");
+        return new Tab(title, content);
+    }
+
+    private static VBox topic(String title, String text) {
+        return new VBox(3, GameView.label(title, "panel-section-title"), wrap(text));
+    }
+
+    private static Label wrap(String text) {
+        Label label = GameView.label(text, "panel-copy");
+        label.setWrapText(true);
+        return label;
+    }
+}
