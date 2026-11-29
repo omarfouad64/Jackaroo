@@ -365,7 +365,7 @@ public final class MatchController implements GameView.Actions {
         refresh();
         if (game != null && dismiss == null && game.checkWin() == null
                 && (game.isTurnSkipped() || activePlayer() instanceof CPU)) {
-            wait.playFromStart();
+            wait.play();
         }
     }
 
