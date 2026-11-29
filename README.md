@@ -163,10 +163,17 @@ If you hear a repeating sound while VS Code waits for a test launch, use **Help:
 
 ### Branches and commits
 
-Use `<type>/<short-kebab-case-topic>` for all work branches. Start the branch name directly with its change type. Use a scoped Conventional Commits subject, `<type>(<scope>): <imperative summary>`. Choose the type by the primary change, use a lowercase scope for the affected area and write the summary without a trailing period. Apply the same format to every new commit. [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/)
+Use `<type>/<short-kebab-case-topic>` for all work branches. Start the branch name directly with its change type. For ordinary commits, use a scoped Conventional Commits subject, `<type>(<scope>): <imperative summary>`. Choose the type by the primary change, use a lowercase scope for the affected area and write the summary without a trailing period. [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/)
+
+The first commit is named exactly `Initial commit`. Preserve the original root commit when it already has that subject.
+
+Use `Merge <source> into <target>` for a merge commit. For a pull request, include the number as `(#<number>)`. Use the actual branch names and retain the change summary in the commit body. Verify the subject before confirming the merge in GitHub.
 
 | Change | Branch | Commit subject |
 | --- | --- | --- |
+| Start a repository | `main` | `Initial commit` |
+| Bring `main` into a work branch | `docs/gameplay-guide` | `Merge main into docs/gameplay-guide` |
+| Merge a pull request into `main` | `docs/reference-workflow` | `Merge docs/reference-workflow into main (#15)` |
 | Workspace tooling and guidance | `chore/workspace-overhaul` | `chore(workspace): overhaul the Jackaroo development environment` |
 | Gameplay and contributor documentation | `docs/gameplay-guide` | `docs(project): explain gameplay and standardize branch names` |
 | Test tooling fix | `fix/windows-test-runner` | `fix(test): run milestone suites with Windows PowerShell` |
@@ -181,3 +188,9 @@ The original course materials live in `ref/`. The reference guide links them to 
 The repository workflow also draws on OpenAI's prompting and instruction-discovery guides. [Codex best practices](https://learn.chatgpt.com/guides/best-practices) · [Custom instructions with AGENTS.md](https://learn.chatgpt.com/docs/agent-configuration/agents-md)
 
 Use the documentation workflow as a standalone handoff for an agent documenting another repository with a root-level `ref/` folder. [Reusable documentation workflow](docs/documentation-workflow.md)
+
+## Credits
+
+- [omarfouad64 (Fo2sh)](https://github.com/omarfouad64)
+- [Yehianwer](https://github.com/Yehianwer)
+- [youssefrafik1612](https://github.com/youssefrafik1612)
