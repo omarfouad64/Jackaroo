@@ -1,19 +1,24 @@
 package view;
 
-import java.util.function.IntConsumer;
+import java.util.function.Consumer;
 
 import javafx.geometry.Pos;
+import javafx.scene.canvas.Canvas;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Tab;
 import javafx.scene.control.TabPane;
+import javafx.scene.control.ToggleButton;
+import javafx.scene.control.ToggleGroup;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.util.StringConverter;
+import model.Colour;
+import model.card.standard.Suit;
 
 public final class InfoPanels {
     private InfoPanels() {}
@@ -42,7 +47,7 @@ public final class InfoPanels {
         return sections;
     }
 
-    public static VBox settings(Playback playback, IntConsumer changeSpeed) {
+    public static VBox settings(Playback playback, DeckTheme selectedTheme, Consumer<DeckTheme> changeTheme) {
         ComboBox<Integer> options = new ComboBox<>();
         options.setId("game-speed");
         options.setAccessibleText("Game speed");
@@ -54,7 +59,7 @@ public final class InfoPanels {
         playback.animateDropdown(options);
         options.setValue(playback.speed());
         options.valueProperty().addListener((property, previous, value) -> {
-            if (value != null) changeSpeed.accept(value);
+            if (value != null) playback.setSpeed(value);
         });
         Label paceTitle = GameView.label("Game speed", "panel-section-title");
         Label paceHint = wrap("Controls CPU thinking time and the speed of transitions.");
@@ -72,7 +77,47 @@ public final class InfoPanels {
         HBox sound = new HBox(12, audio, wrap("Available with the audio update."));
         sound.setAlignment(Pos.CENTER_LEFT);
         sound.getStyleClass().add("setting-row");
-        return new VBox(10, pace, sound);
+        return new VBox(10, pace, deckThemes(selectedTheme, changeTheme), sound);
+    }
+
+    private static VBox deckThemes(DeckTheme selectedTheme, Consumer<DeckTheme> changeTheme) {
+        HBox choices = new HBox(8);
+        ToggleGroup group = new ToggleGroup();
+        for (DeckTheme theme : DeckTheme.values()) {
+            HBox art = new HBox(4, cardSample(11, Suit.CLUB, theme), cardSample(12, Suit.HEART, theme),
+                    cardSample(13, Suit.SPADE, theme));
+            Canvas back = new Canvas(48, 57);
+            CardFace.paintBack(back.getGraphicsContext2D(), back.getWidth(), back.getHeight(), Colour.BLUE, theme);
+            art.getChildren().add(back);
+            art.setAlignment(Pos.CENTER);
+            VBox preview = new VBox(7, art, GameView.label(theme.toString(), "deck-theme-name"));
+            preview.setAlignment(Pos.CENTER);
+            preview.setMouseTransparent(true);
+            ToggleButton option = new ToggleButton();
+            option.setId("deck-" + theme.name().toLowerCase(java.util.Locale.ROOT).replace('_', '-'));
+            option.setAccessibleText(theme.toString());
+            option.setAccessibleHelp(theme.description());
+            option.setGraphic(preview);
+            option.getStyleClass().add("deck-theme");
+            option.setToggleGroup(group);
+            option.setSelected(theme == selectedTheme);
+            option.setMaxWidth(Double.MAX_VALUE);
+            option.setOnAction(event -> {
+                option.setSelected(true);
+                changeTheme.accept(theme);
+            });
+            HBox.setHgrow(option, Priority.ALWAYS);
+            choices.getChildren().add(option);
+        }
+        VBox section = new VBox(8, GameView.label("Deck theme", "panel-section-title"), choices);
+        section.getStyleClass().add("setting-row");
+        return section;
+    }
+
+    private static Canvas cardSample(int rank, Suit suit, DeckTheme theme) {
+        Canvas face = new Canvas(48, 57);
+        CardFace.paintSample(face.getGraphicsContext2D(), 0, 0, face.getWidth(), face.getHeight(), rank, suit, theme);
+        return face;
     }
 
     private static Tab section(String title, VBox... topics) {
