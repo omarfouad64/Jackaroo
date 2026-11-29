@@ -16,7 +16,10 @@ import javafx.animation.KeyValue;
 import javafx.animation.Timeline;
 import javafx.beans.property.DoubleProperty;
 import javafx.beans.property.SimpleDoubleProperty;
+import javafx.geometry.BoundingBox;
+import javafx.geometry.Bounds;
 import javafx.geometry.Point2D;
+import javafx.scene.Cursor;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.Tooltip;
@@ -38,6 +41,9 @@ final class BoardCanvas extends Region {
     private static final double SIZE = 600;
     private static final double CENTER = SIZE / 2;
     private static final double TRACK_RADIUS = 222;
+    private static final double PIT_CARD_WIDTH = 54;
+    private static final double PIT_CARD_HEIGHT = 59;
+    private static final double PIT_CARD_TOP = CENTER - 26;
     private static final Color MUTED_GOLD = Color.web("#8c794e");
     private static final Color HATCH = Color.web("#244549");
     private static final Point2D[] HOME = {
@@ -104,6 +110,10 @@ final class BoardCanvas extends Region {
     private List<Marble> selected = List.of();
     private List<TrapHit> hits = List.of();
     private boolean interactive;
+    private boolean holdingBoard;
+    private Colour pendingLanding;
+    private Colour landing;
+    private Marble hovered;
 
     BoardCanvas(Consumer<Marble> select, Consumer<String> readout, Playback playback) {
         this.select = select;
@@ -116,11 +126,13 @@ final class BoardCanvas extends Region {
         Tooltip.install(canvas, tooltip);
         canvas.setOnMouseMoved(event -> {
             Target target = targetAt(event.getX(), event.getY());
+            updateHover(target);
             readout.accept(target == null ? POSITION_HINT : target.description());
             if (target == null) tooltip.hide();
             tooltip.setText(target == null ? "" : target.description());
         });
         canvas.setOnMouseExited(event -> {
+            updateHover(null);
             tooltip.hide();
             readout.accept(POSITION_HINT);
         });
@@ -138,6 +150,10 @@ final class BoardCanvas extends Region {
         selected = selection;
         hits = trapHits;
         interactive = canSelect;
+        if (!interactive) {
+            hovered = null;
+            canvas.setCursor(Cursor.DEFAULT);
+        }
         Map<Marble, Location> next = readPositions();
         Map<Marble, Travel> travel = new IdentityHashMap<>();
         next.forEach((marble, end) -> {
@@ -145,20 +161,45 @@ final class BoardCanvas extends Region {
             if (start != null && !start.equals(end)) travel.put(marble, new Travel(start, end));
         });
         positions = next;
-        if (!travel.isEmpty() || newTrap) {
+        if (!travel.isEmpty() || newTrap || pendingLanding != null) {
             if (motion != null) {
                 motion.stop();
                 motion.rateProperty().unbind();
             }
             moving = travel;
+            landing = pendingLanding;
+            pendingLanding = null;
             progress.set(0);
             motion = new Timeline(new KeyFrame(Duration.millis(950),
                     new KeyValue(progress, 1, Interpolator.EASE_BOTH)));
             playback.bind(motion);
-            motion.setOnFinished(event -> moving = Map.of());
+            motion.setOnFinished(event -> {
+                moving = Map.of();
+                landing = null;
+            });
             motion.play();
         }
         paint();
+    }
+
+    Bounds firePitInScene() {
+        if (canvas.getWidth() <= 0 || canvas.getHeight() <= 0) return null;
+        return canvas.localToScene(new BoundingBox(offsetX + (CENTER - PIT_CARD_WIDTH / 2) * scale,
+                offsetY + PIT_CARD_TOP * scale, PIT_CARD_WIDTH * scale, PIT_CARD_HEIGHT * scale));
+    }
+
+    void holdDuringFlight() {
+        tooltip.hide();
+        canvas.setMouseTransparent(true);
+        holdingBoard = true;
+        updateHover(null);
+    }
+
+    void releaseAfterFlight(Colour colour) {
+        holdingBoard = false;
+        canvas.setMouseTransparent(false);
+        pendingLanding = colour;
+        requestLayout();
     }
 
     private Map<Marble, Location> readPositions() {
@@ -185,8 +226,19 @@ final class BoardCanvas extends Region {
         return progress.get() < 1 && moving.containsKey(marble);
     }
 
+    private void updateHover(Target target) {
+        Marble candidate = interactive && target != null ? target.marble() : null;
+        if (candidate != null && inMotion(candidate)) candidate = null;
+        if (hovered != candidate) {
+            hovered = candidate;
+            canvas.setCursor(hovered == null ? Cursor.DEFAULT : Cursor.HAND);
+            paint();
+        }
+    }
+
     @Override
     protected void layoutChildren() {
+        if (holdingBoard) return;
         canvas.setWidth(getWidth());
         canvas.setHeight(getHeight());
         paint();
@@ -201,7 +253,7 @@ final class BoardCanvas extends Region {
     }
 
     private void paint() {
-        if (game == null || canvas.getWidth() <= 0 || canvas.getHeight() <= 0) return;
+        if (holdingBoard || game == null || canvas.getWidth() <= 0 || canvas.getHeight() <= 0) return;
         double side = Math.min(canvas.getWidth(), canvas.getHeight());
         scale = side / SIZE;
         offsetX = (canvas.getWidth() - side) / 2;
@@ -268,7 +320,7 @@ final class BoardCanvas extends Region {
         for (int i = 0; i < 4; i++) {
             Point2D slot = homePoint(seat, i);
             if (i < count) drawPiece(g, slot, player.getMarbles().get(i), 6.5);
-            else ring(g, slot, 6.5, paint.deriveColor(0, 1, 1, 0.38), 1.2);
+            else ring(g, slot, 6.5, paint, 0.85);
         }
     }
 
@@ -277,7 +329,7 @@ final class BoardCanvas extends Region {
         double y = center.getY() - 32;
         g.setFill(TableTheme.GROOVE);
         g.fillRoundRect(x, y, 94, 64, 15, 15);
-        g.setStroke(active ? colour : MUTED_GOLD);
+        g.setStroke(colour);
         g.setLineWidth(active ? 2.5 : 1);
         g.strokeRoundRect(x, y, 94, 64, 15, 15);
         text(g, active ? "CURRENT HOME" : "HOME", center.getX(), center.getY() - 10, 10, colour, false);
@@ -291,7 +343,7 @@ final class BoardCanvas extends Region {
         g.setStroke(TableTheme.GROOVE);
         g.setLineWidth(22);
         g.strokeLine(start.getX(), start.getY(), end.getX(), end.getY());
-        g.setStroke(paint.deriveColor(0, 1, 1, 0.48));
+        g.setStroke(paint);
         g.setLineWidth(1.4);
         g.strokeLine(start.getX(), start.getY(), end.getX(), end.getY());
         for (int i = 0; i < 4; i++) {
@@ -322,7 +374,7 @@ final class BoardCanvas extends Region {
         }
         drawPiece(g, point, marble, base ? 7.5 : 6.4);
         if (marble != null || base) {
-            drawPosition(g, index, marble);
+            drawPosition(g, index, TableTheme.marble(marble == null ? colour : marble.getColour()));
         }
         String zone = "Track " + (index + 1);
         if (base || entry) {
@@ -342,12 +394,11 @@ final class BoardCanvas extends Region {
         }
     }
 
-    private static void drawPosition(GraphicsContext g, int index, Marble marble) {
+    private static void drawPosition(GraphicsContext g, int index, Color ink) {
         // Stagger adjacent tags so the numbers stay readable when marbles cluster.
         Point2D point = trackPoint(index, TRACK_RADIUS + (index % 2 == 0 ? 21 : 33));
         g.setFill(TableTheme.GROOVE);
         g.fillRoundRect(point.getX() - 11, point.getY() - 7, 22, 14, 6, 6);
-        Color ink = marble == null ? TableTheme.GOLD : TableTheme.marble(marble.getColour());
         text(g, Integer.toString(index + 1), point.getX(), point.getY() + 3.5, 10, ink, false);
     }
 
@@ -358,15 +409,19 @@ final class BoardCanvas extends Region {
                 new double[]{CENTER - 93, CENTER, CENTER + 93, CENTER}, 4);
         g.strokePolygon(new double[]{CENTER, CENTER + 81, CENTER, CENTER - 81},
                 new double[]{CENTER - 81, CENTER, CENTER + 81, CENTER}, 4);
+        if (landing != null && progress.get() < 1) {
+            double radius = 68 + 30 * progress.get();
+            g.setStroke(TableTheme.marble(landing).deriveColor(0, 1, 1, .85 * (1 - progress.get())));
+            g.setLineWidth(2.2);
+            g.strokePolygon(new double[]{CENTER, CENTER + radius, CENTER, CENTER - radius},
+                    new double[]{CENTER - radius, CENTER, CENTER + radius, CENTER}, 4);
+        }
         Card top = game.getFirePit().isEmpty() ? null : game.getFirePit().get(game.getFirePit().size() - 1);
         text(g, "FIRE PIT", CENTER, CENTER - 38, 10, TableTheme.GOLD, false);
         if (top == null) {
             text(g, "Empty", CENTER, CENTER + 10, 21, TableTheme.IVORY, true);
         } else {
-            g.setFill(TableTheme.IVORY);
-            g.fillRoundRect(CENTER - 27, CENTER - 26, 54, 59, 8, 8);
-            text(g, CardFace.rank(top), CENTER, CENTER + 3, 23, TableTheme.GROOVE, true);
-            text(g, CardFace.suit(top), CENTER, CENTER + 22, 12, TableTheme.GROOVE, false);
+            CardFace.paintFront(g, CENTER - PIT_CARD_WIDTH / 2, PIT_CARD_TOP, PIT_CARD_WIDTH, PIT_CARD_HEIGHT, top);
             text(g, CardFace.title(top), CENTER, CENTER + 50, 12, TableTheme.IVORY, false);
         }
     }
@@ -382,11 +437,14 @@ final class BoardCanvas extends Region {
 
     private void drawPiece(GraphicsContext g, Point2D point, Marble marble, double radius) {
         if (marble == null || inMotion(marble)) return;
-        drawMarble(g, point, TableTheme.marble(marble.getColour()), radius);
+        Color colour = TableTheme.marble(marble.getColour());
+        drawMarble(g, point, colour, radius);
         int order = selected.indexOf(marble);
         if (order >= 0) {
-            ring(g, point, radius + 3, TableTheme.IVORY, 2.2);
+            ring(g, point, radius + 3, colour, 2.2);
             text(g, Integer.toString(order + 1), point.getX(), point.getY() + 3.5, 10, TableTheme.GROOVE, false);
+        } else if (marble == hovered) {
+            ring(g, point, radius + 3, colour, 1.3);
         }
     }
 
