@@ -12,6 +12,8 @@ powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ./Jackaroo/play.ps
 
 The first run downloads JavaFX 21 from Maven Central, checks the published checksums, and builds the application. The launcher sets the working directory to the one containing `Cards.csv`. Append `-BuildOnly` to compile without opening a window. On macOS or Linux with PowerShell 7, use `pwsh -NoProfile -File ./Jackaroo/play.ps1`. The launcher supports x64 Windows and x64 or ARM64 macOS and Linux. Linux requires a graphical session with GTK 3.
 
+In VS Code, open the repository root and run **Tasks: Run Task → Run Jackaroo Rally** to build and launch the desktop game.
+
 Enter your name, select **Start match**, then choose a card from the hand at the bottom of the table. Select marbles on the board or with the marble picker. Use **Play card** to submit an action. The match log reports CPU moves, discards, and trap hits while the table shows who plays next.
 
 Press **F11** or **Alt+Enter** to toggle fullscreen. **Settings** is available from both the main menu and the match. Choose **1×**, **2×**, or **4×** game speed. At 1×, each CPU has 1.8 seconds before acting. The same speed setting controls visual transitions. The **How to play** button opens the same sectioned guide from either screen.

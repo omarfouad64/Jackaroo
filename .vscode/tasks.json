@@ -2,6 +2,27 @@
     "version": "2.0.0",
     "tasks": [
         {
+            "label": "Run Jackaroo Rally",
+            "type": "process",
+            "command": "pwsh",
+            "args": [
+                "-NoProfile",
+                "-File",
+                "${workspaceFolder}/Jackaroo/play.ps1"
+            ],
+            "windows": {
+                "command": "${env:SystemRoot}/System32/WindowsPowerShell/v1.0/powershell.exe",
+                "args": [
+                    "-NoProfile",
+                    "-ExecutionPolicy",
+                    "RemoteSigned",
+                    "-File",
+                    "${workspaceFolder}/Jackaroo/play.ps1"
+                ]
+            },
+            "problemMatcher": []
+        },
+        {
             "label": "Prepare milestone card fixture",
             "type": "process",
             "command": "pwsh",
