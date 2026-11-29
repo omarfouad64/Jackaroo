@@ -41,7 +41,7 @@ import view.Playback;
 
 public final class MatchController implements GameView.Actions {
     private static final double WIDTH = 1280;
-    private static final double HEIGHT = 800;
+    private static final double HEIGHT = 820;
     private static final Duration CPU_DELAY = Duration.millis(1800);
     private static final List<KeyCode> SEAT_KEYS = List.of(KeyCode.DIGIT1, KeyCode.DIGIT2, KeyCode.DIGIT3, KeyCode.DIGIT4);
 
@@ -132,7 +132,7 @@ public final class MatchController implements GameView.Actions {
         dismiss = null;
         game = null;
         match = null;
-        surface.getChildren().setAll(new MenuView(this::start, this::showRules, this::showSettings, stage::close, playerName));
+        showPage(new MenuView(this::start, this::showRules, this::showSettings, stage::close, playerName));
     }
 
     private void start(String name) {
@@ -148,8 +148,8 @@ public final class MatchController implements GameView.Actions {
         clearInput();
         status = "Select a card. An Ace or King can field your first marble.";
         log("Opening hands dealt.");
-        match = new GameView(this);
-        surface.getChildren().setAll(match);
+        match = new GameView(this, playback);
+        showPage(match);
         refresh();
         match.requestFocus();
     }
@@ -412,6 +412,7 @@ public final class MatchController implements GameView.Actions {
         overlay.getStyleClass().add("notice-overlay");
         surface.getChildren().get(0).setDisable(true);
         surface.getChildren().add(overlay);
+        playback.reveal(panel, 0.6, 180);
         action.requestFocus();
     }
 
@@ -425,6 +426,11 @@ public final class MatchController implements GameView.Actions {
 
     private void closeNotice() {
         schedule();
+    }
+
+    private void showPage(Node page) {
+        surface.getChildren().setAll(page);
+        playback.reveal(page, 0.55, 260);
     }
 
     private static String cardName(Card card) {

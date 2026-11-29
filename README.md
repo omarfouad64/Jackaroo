@@ -16,7 +16,7 @@ Enter your name, select **Start match**, then choose a card from the hand at the
 
 Press **F11** or **Alt+Enter** to toggle fullscreen. **Settings** is available from both the main menu and the match. Choose **1×**, **2×**, or **4×** game speed. At 1×, each CPU has 1.8 seconds before acting. The same speed setting controls visual transitions. The **How to play** button opens the same sectioned guide from either screen.
 
-![Jackaroo table with a selected Seven, two numbered marbles, and the current turn sidebar](docs/screenshots/match-table.png)
+![Jackaroo Rally table with a selected Seven, two numbered marbles, and the current turn sidebar](docs/screenshots/match-table.png)
 
 [View the main menu](docs/screenshots/main-menu.png)
 
@@ -46,13 +46,14 @@ The course specification includes the full card table and the exceptions for blo
 | --- | --- |
 | Click a card or marble again | Deselect that item. Numbered rings show the order of selected marbles. |
 | Marble picker | Select a piece by colour and location using the keyboard or mouse. |
+| Board Key and position tags | Identify bases, safe entries, home trays, safe cells, and trap hits. Hover a cell for its location. Occupied track cells show numbers from 1 to 100, and the key lists the locations of both selections. |
 | Seven split | Select two marbles, then choose how many of the seven steps go to the first one. The second receives the remainder. |
 | **Discard** | Confirm that you want to send the selected card to the fire pit and pass the turn. |
 | **Clear** or **Esc** | Clear the selection. Esc also closes a popup. |
 | **F** | Use an Ace or King from your hand to field a marble. |
 | **Ctrl/⌘ + 1–4** | During the human turn, field a marble for the numbered seat. This course demonstration shortcut bypasses card consumption and keeps the current turn. |
 
-The board shows all home and safe zones, the top card in the fire pit, and a marker where a trap was triggered. The seat list shows every player's colour, remaining hand size, and safe-zone progress. CPU hands and the deck remain concealed. The winner screen offers a rematch or a return to the main menu. **Sound settings** is reserved in Settings for a future audio feature.
+The board shows all home and safe zones, the top card in the fire pit, and a pulse where a trap was triggered. Marbles move across the board, cards lift on hover or selection, and turn changes and panels fade in. The full selected card description stays visible above the controls. The seat list shows every player's colour, remaining hand size, and safe-zone progress. CPU hands and the deck remain concealed. The winner screen offers a rematch or a return to the main menu. **Sound settings** is reserved in Settings for a future audio feature.
 
 ## Architecture
 
@@ -60,7 +61,7 @@ The board shows all home and safe zones, the top card in the fire pit, and a mar
 - **View.** The JavaFX menu and table render the board, hand, and status. Original JavaFX drawing code creates the inlays, track, and marbles. The layout scales to the desktop window.
 - **Controller.** `MatchController` translates mouse and keyboard input into model actions, paces CPU turns, and presents errors and match results. It cancels queued turns when leaving the current match.
 
-The visual direction uses Mini Metro's clarity of routes and Azul's emphasis on contrasting game pieces as broad references. Jackaroo Rally uses original board artwork, layout, colours, and controls. [Mini Metro](https://dinopoloclub.com/games/mini-metro/) · [Azul](https://en.boardgamearena.com/gamepanel?game=azul)
+Mini Metro and Azul informed route legibility and piece contrast. Balatro informed the speed control and the small motion cues on cards. Rally uses a muted teal field, warm controls, and a distinct coral trap pulse to direct attention. Piece ownership, selection, and board markers also use names, numbers, and shapes. [Mini Metro](https://dinopoloclub.com/games/mini-metro/) · [Azul](https://en.boardgamearena.com/gamepanel?game=azul) · [Balatro](https://www.playbalatro.com/) · [Colour and attention study](https://pubmed.ncbi.nlm.nih.gov/17324089/) · [W3C use of colour](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html)
 
 ## Inspect the engine
 

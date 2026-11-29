@@ -78,19 +78,28 @@
 .menu-shortcut { -fx-font-size: 12px; -fx-text-fill: #a9c2b4; }
 
 .match {
-    -fx-background-color: #102a2b;
-    -fx-padding: 0 24 14 24;
+    -fx-background-color: #10292b;
+    -fx-padding: 0 16 10 16;
 }
 .table-header {
-    -fx-pref-height: 65;
-    -fx-padding: 7 2;
+    -fx-pref-height: 53;
+    -fx-padding: 4 2;
     -fx-border-color: #3f554e;
     -fx-border-width: 0 0 1 0;
 }
 .small-title { -fx-font-family: "Georgia"; -fx-font-size: 26px; }
-.table-body { -fx-padding: 8 0; }
-.board-key { -fx-padding: 25 0 0 4; }
-.key-item { -fx-text-fill: #b9cbbd; -fx-font-size: 13px; }
+.table-body { -fx-padding: 4 0; }
+.board-key { -fx-padding: 25 0 0 5; }
+.key-icon { -fx-min-width: 24; -fx-alignment: center; -fx-text-fill: #edbf74; -fx-font-size: 17px; }
+.key-title { -fx-text-fill: #f4e5cb; -fx-font-weight: bold; -fx-font-size: 13px; }
+.key-item { -fx-text-fill: #bfd2c9; -fx-font-size: 12px; }
+.board-readout {
+    -fx-background-color: #1c3d3e;
+    -fx-background-radius: 6;
+    -fx-padding: 8;
+    -fx-font-size: 13px;
+    -fx-text-fill: #f5e7cb;
+}
 .sidebar { -fx-padding: 18 0 9 0; }
 .turn-panel {
     -fx-background-color: #1b3b3c;
@@ -126,8 +135,8 @@
     -fx-background-radius: 8;
     -fx-border-color: #4c6054;
     -fx-border-radius: 8;
-    -fx-padding: 10 15;
-    -fx-pref-height: 160;
+    -fx-padding: 8 11;
+    -fx-pref-height: 127;
 }
 .card-controls { -fx-padding: 0 4; }
 .playing-card {
@@ -139,9 +148,9 @@
     -fx-border-radius: 7;
     -fx-alignment: top-left;
     -fx-padding: 6 10;
-    -fx-min-width: 106;
-    -fx-pref-width: 106;
-    -fx-min-height: 111;
+    -fx-min-width: 94;
+    -fx-pref-width: 94;
+    -fx-min-height: 89;
 }
 .playing-card:hover { -fx-background-color: #fff0d2; }
 .playing-card:disabled { -fx-opacity: .74; }
@@ -152,11 +161,12 @@
 }
 .playing-card .label { -fx-text-fill: #1a3636; }
 .playing-card.warm-card .card-suit, .playing-card.warm-card .card-rank { -fx-text-fill: #973f35; }
-.card-rank { -fx-font-family: "Georgia"; -fx-font-size: 31px; }
+.card-rank { -fx-font-family: "Georgia"; -fx-font-size: 26px; }
 .card-suit { -fx-font-size: 15px; }
 .card-name { -fx-font-size: 12px; -fx-font-weight: bold; }
 .card-detail-title { -fx-font-family: "Georgia"; -fx-font-size: 23px; }
-.card-detail { -fx-font-size: 14px; -fx-text-fill: #d5dece; -fx-min-height: 20px; }
+.card-detail { -fx-line-spacing: 2; }
+.card-description { -fx-font-size: 14px; -fx-fill: #e2ede4; }
 .card-instruction { -fx-font-size: 13px; -fx-text-fill: #efd391; }
 .selection-summary { -fx-font-size: 13px; -fx-text-fill: #e0b981; }
 
