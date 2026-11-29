@@ -1,6 +1,6 @@
 # Reference PDF cache
 
-This folder mirrors `Jackaroo/ref/`. The Markdown was generated locally with Nutrient PDF to Markdown 1.4.3 in Standard mode. Use the saved Markdown for searches and cite the original PDFs for course requirements. For a layout-dependent question, inspect the figures exported through the skill alongside the corresponding section.
+This folder mirrors the [root reference folder](../../ref/). The Markdown was generated locally with Nutrient PDF to Markdown 1.4.3 in Standard mode. Use the saved Markdown for searches and cite the original PDFs for course requirements. For a layout-dependent question, inspect the figures exported through the skill alongside the corresponding section.
 
 To refresh a file, compare its PDF SHA-256 to the manifest below with `Get-FileHash -Algorithm SHA256` on Windows or `sha256sum` on Linux. Reconvert only a changed or missing file using the PDF to Markdown skill and update its hash after verifying that the new output contains text. Run `$SKILL_DIR/bin/pdf-to-markdown INPUT.pdf OUTPUT.md` where the shell wrapper is available, or `nutrient-windows-amd64.exe pdf-to-markdown INPUT.pdf OUTPUT.md` with the installed Windows executable. Quote paths containing spaces.
 
@@ -8,7 +8,7 @@ Keep the team roster conversion local because it contains student details.
 
 Game Description and Milestone 3 Description also use `--enable-image-export`. Their `_resources` folders supply the diagrams and checklist images embedded in the Markdown. The searchable summaries of Figure 4 and the section 2 checklist were checked against the exported images. When refreshing either source, update its summary against the new images and keep Markdown image links URL-encoded.
 
-| PDF under `Jackaroo/ref/` | Cached Markdown | PDF SHA-256 |
+| PDF under `ref/` | Cached Markdown | PDF SHA-256 |
 | --- | --- | --- |
 | Game Description.pdf | [Game Description.md](Game%20Description.md) | `1536eb949aeecc74e39c8634ca6fcac323c073306ef4642279979bd228b9ff9a` |
 | MS1/Milestone 1 Description.pdf | [MS1/Milestone 1 Description.md](MS1/Milestone%201%20Description.md) | `0b9b255b11d110ec3f91432393d0678557b577fa9cc32c670538031ed7c55cfb` |
