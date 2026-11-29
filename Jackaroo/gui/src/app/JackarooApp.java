@@ -16,7 +16,7 @@ public final class JackarooApp extends Application {
         controller = new MatchController(stage);
         Rectangle2D area = Screen.getPrimary().getVisualBounds();
         double width = Math.min(1280, area.getWidth() - 40);
-        double height = Math.min(800, area.getHeight() - 60);
+        double height = Math.min(820, area.getHeight() - 60);
         Scene scene = new Scene(controller.root(), width, height);
         scene.getStylesheets().add(getClass().getResource("/rally.css").toExternalForm());
         controller.bindKeys(scene);

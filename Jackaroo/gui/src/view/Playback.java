@@ -1,8 +1,11 @@
 package view;
 
 import javafx.animation.Animation;
+import javafx.animation.FadeTransition;
 import javafx.beans.property.IntegerProperty;
 import javafx.beans.property.SimpleIntegerProperty;
+import javafx.scene.Node;
+import javafx.util.Duration;
 
 /** One rate for CPU thinking time and JavaFX animations in the current session. */
 public final class Playback {
@@ -21,5 +24,13 @@ public final class Playback {
 
     public void bind(Animation animation) {
         animation.rateProperty().bind(rate);
+    }
+
+    public void reveal(Node node, double startOpacity, int milliseconds) {
+        var fade = new FadeTransition(Duration.millis(milliseconds), node);
+        fade.setFromValue(startOpacity);
+        fade.setToValue(1);
+        bind(fade);
+        fade.play();
     }
 }
