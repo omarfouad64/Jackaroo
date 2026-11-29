@@ -9,7 +9,33 @@ Use the attached documentation workflow to document this repository.
 The source PDFs are under ref/ at the repository root.
 Use [@PDF to Markdown](plugin://pdf-to-markdown@nutrient-skills) for the PDF cache.
 Build the docs/ reference guide and cache, then write or update README.md for GitHub.
+Apply the initial and merge commit conventions, and finish the README with Credits.
 Verify the documented setup, usage, and test commands against this project.
+```
+
+## Prepare the target repository
+
+Start with the target repository and the files it already has. For a new repository, prepare its source or scaffold before documenting run commands. For an existing repository getting a fresh start, use its current tree, Git history, and working commands as evidence. Keep its configuration and attribution intact unless the task calls for changes.
+
+| File or input | Prepare in the target repository | How to use Jackaroo as an example |
+| --- | --- | --- |
+| `docs/documentation-workflow.md` | Copy or attach this file. It contains the task prompt and the complete workflow. | Copy this file as written for Omar's projects. |
+| `ref/` | Supply the target project's PDFs in a root-level folder, retaining any useful subfolders. | Use Jackaroo's folder layout as an example. Supply the target project's source documents. |
+| Project sources and build, run, or test files | Make the actual implementation and its project-owned scripts and configuration available. | Use Jackaroo's layout as an example. Use the target project's own build tools, dependencies, and tests. |
+| `AGENTS.md` and any linked repository instructions | Keep existing instructions available. If adding an entry point, create one tailored to the target project. | Adapt the short entry-point pattern below. Use Jackaroo's `.agents.md` as an example of scope and depth. |
+| `README.md` | Supply the current README if one exists. The agent creates or updates it. | Reuse its section order and writing style. Write the content for the target project. |
+| `docs/reference-guide.md` and `docs/reference-cache/README.md` | The agent writes the guide and manifest for the target data. Supply existing target-project conversions if available. | Reuse the table layouts. Generate evidence, hashes, Markdown, and image exports from the target PDFs. |
+| `docs/screenshots/` | Capture the current target application if visuals help explain usage. | Use Jackaroo's captions and relative links as examples. |
+| `.gitignore`, `.gitattributes`, and license | Supply existing files and any applicable publication or licensing decisions. | Adapt only the rules that apply to the target. Keep build exclusions and private reference paths specific to its layout. |
+| Credits | Supply the developer or team roster with GitHub profile URLs. | Use the final Credits section as a formatting example. |
+
+Install or enable Nutrient's **PDF to Markdown** skill in the agent's environment. A target repository can use this minimal `AGENTS.md` entry if it stores the workflow under `docs/` and has no existing agent instructions.
+
+```markdown
+# Working in this repository
+
+For documentation tasks, follow the [documentation workflow](docs/documentation-workflow.md).
+Read the project's README and build instructions before changing code or commands.
 ```
 
 ## 1. Inspect the project
@@ -71,8 +97,22 @@ Use or adapt these sections where they fit the project.
 | Architecture and repository layout | The actual entry points, main modules, and data flow. A small tree or diagram can help a new contributor navigate. |
 | Build, test, and contribute | Reproducible commands and the project's review or contribution conventions. Report test outcomes only for checks that ran. |
 | References and license | Links to the reference guide and cache manifest, relevant public sources, and licensing information when available. |
+| Credits | The solo developer or team members, each linked to their GitHub profile. Always place this section last. |
 
 Finish the README and its screenshots after verifying the final implementation. Use repository-relative, case-correct links, and URL-encode spaces in link targets. Only include badges, tables, screenshots, and diagrams that communicate real project information. Keep detailed specs and historical background in `docs/` or `ref/`, where readers can find them from the README.
+
+### Branches and commits
+
+Document these naming rules in the target project's README and its repository instructions.
+
+- Name the first commit in a new repository exactly `Initial commit`. For an existing repository, inspect the first commit and preserve it when its subject already matches. Get explicit authorization before changing published commit history.
+- Use `<type>/<short-kebab-case-topic>` for work branches and `<type>(<scope>): <imperative summary>` for ordinary commits, according to the target project's conventions.
+- Write `Merge <source> into <target>` as the subject of a merge commit. For a pull request, include its number as `(#<number>)`. Preserve the change summary in the body. For example, use `Merge main into feat/import` when updating a branch and `Merge feat/import into main (#12)` when merging its pull request.
+- Check the actual merge subject on GitHub before submitting it. If authorized to rename existing merge commits, verify their branch direction and PR numbers from the records. Preserve commit content and parent order, and keep PR references accurate.
+
+### Credits
+
+Finish the README with a `## Credits` section. For Omar's projects, always include [omarfouad64 (Fo2sh)](https://github.com/omarfouad64). For a solo project, that entry is enough. For a team project, also list each confirmed teammate by GitHub username, linked to their GitHub profile. Use the team roster supplied for the target project.
 
 ## 5. Verify and hand off
 
