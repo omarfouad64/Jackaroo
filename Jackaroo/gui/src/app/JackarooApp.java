@@ -8,6 +8,7 @@ import javafx.stage.Screen;
 import javafx.stage.Stage;
 
 public final class JackarooApp extends Application {
+    public static final String TITLE = "Jackaroo Rally";
     private MatchController controller;
 
     @Override
@@ -17,9 +18,9 @@ public final class JackarooApp extends Application {
         double width = Math.min(1280, area.getWidth() - 40);
         double height = Math.min(800, area.getHeight() - 60);
         Scene scene = new Scene(controller.root(), width, height);
-        scene.getStylesheets().add(getClass().getResource("/inlay.css").toExternalForm());
+        scene.getStylesheets().add(getClass().getResource("/rally.css").toExternalForm());
         controller.bindKeys(scene);
-        stage.setTitle("Jackaroo · The Inlay Circuit");
+        stage.setTitle(TITLE);
         stage.setMinWidth(Math.min(820, width));
         stage.setMinHeight(Math.min(540, height));
         stage.setScene(scene);

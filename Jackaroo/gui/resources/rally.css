@@ -36,28 +36,29 @@
 .combo-box-popup .list-view .list-cell:filled:selected { -fx-background-color: #405e5b; }
 
 .menu {
-    -fx-background-color: linear-gradient(to bottom right, #132f30, #112728 62%, #0b2224);
-    -fx-padding: 43 63 43 78;
+    -fx-background-color: radial-gradient(center 50% 42%, radius 76%, #244244, #102829 68%, #0a2021);
+    -fx-padding: 40;
 }
-.wordmark, .section-label {
+.menu-panel {
+    -fx-background-color: #142e30;
+    -fx-background-radius: 14;
+    -fx-border-color: #756f53;
+    -fx-border-radius: 14;
+    -fx-padding: 42 41 34;
+}
+.menu-mark { -fx-padding: 0 0 5; }
+.section-label {
     -fx-font-weight: bold;
     -fx-font-size: 12px;
     -fx-text-fill: #daba81;
 }
-.wordmark {
-    -fx-font-size: 18px;
-    -fx-padding: 0 0 8 0;
-    -fx-border-width: 0 0 2 0;
-    -fx-border-color: #b48c52;
-}
 .menu-title {
     -fx-font-family: "Georgia";
-    -fx-font-size: 77px;
-    -fx-line-spacing: -10px;
+    -fx-font-size: 64px;
     -fx-text-fill: #f4e6c7;
 }
 .menu-intro {
-    -fx-font-size: 21px;
+    -fx-font-size: 18px;
     -fx-text-fill: #c1d1c2;
     -fx-line-spacing: 4px;
 }
@@ -72,8 +73,9 @@
     -fx-highlight-fill: #8b774e;
 }
 .menu .text-field:focused { -fx-border-color: #f5ce8e; }
-.menu .primary { -fx-font-size: 18px; -fx-padding: 12 23; }
+.menu .primary { -fx-font-size: 15px; -fx-padding: 10 18; }
 .menu-error { -fx-text-fill: #ffac8f; -fx-min-height: 19; -fx-font-size: 13px; }
+.menu-shortcut { -fx-font-size: 12px; -fx-text-fill: #a9c2b4; }
 
 .match {
     -fx-background-color: #102a2b;
@@ -169,4 +171,16 @@
 }
 .notice-title { -fx-font-family: "Georgia"; -fx-font-size: 32px; }
 .notice-body { -fx-font-size: 16px; -fx-text-fill: #d8dfd1; -fx-line-spacing: 3px; }
+.guide-content { -fx-padding: 19 12 8; }
+.panel-section-title { -fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #f1d59d; }
+.panel-copy { -fx-text-fill: #d7e5da; -fx-font-size: 14px; -fx-line-spacing: 2; }
+.setting-row {
+    -fx-background-color: #0f292b;
+    -fx-background-radius: 6;
+    -fx-padding: 12;
+}
+.tab-pane .tab-header-area .tab-header-background { -fx-background-color: #122b2d; }
+.tab-pane .tab { -fx-background-color: #233f41; -fx-padding: 5 9; }
+.tab-pane .tab:selected { -fx-background-color: #41615e; }
+.tab-pane .tab-label { -fx-text-fill: #f3e5cb; -fx-font-weight: bold; }
 .tooltip { -fx-background-color: #0b2325; -fx-text-fill: #f2e4c7; -fx-font-size: 12px; }
