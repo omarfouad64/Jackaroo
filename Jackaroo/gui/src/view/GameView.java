@@ -2,6 +2,7 @@ package view;
 
 import java.util.List;
 
+import app.JackarooApp;
 import engine.Game;
 import engine.board.Board.TrapHit;
 import engine.board.SafeZone;
@@ -34,6 +35,7 @@ public final class GameView extends BorderPane {
         void discardCard();
         void clearSelection();
         void showRules();
+        void showSettings();
         void requestMenu();
     }
 
@@ -113,9 +115,9 @@ public final class GameView extends BorderPane {
         discard = button("Discard", "discard-card", actions::discardCard);
         clear = button("Clear", "clear-selection", actions::clearSelection);
         Button home = button("Main menu", "leave-match", actions::requestMenu);
-        Button rules = button("Rules", "match-rules", actions::showRules);
-        HBox header = new HBox(14, label("Jackaroo", "small-title"), label("THE INLAY CIRCUIT", "section-label"),
-                spacer(), round, rules, home);
+        Button rules = button("How to play", "match-rules", actions::showRules);
+        Button settings = button("Settings", "match-settings", actions::showSettings);
+        HBox header = new HBox(12, label(JackarooApp.TITLE, "small-title"), spacer(), round, rules, settings, home);
         header.getStyleClass().add("table-header");
         header.setAlignment(Pos.CENTER_LEFT);
         setTop(header);
