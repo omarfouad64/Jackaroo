@@ -35,6 +35,7 @@ import model.card.standard.Seven;
 import model.player.CPU;
 import model.player.Marble;
 import model.player.Player;
+import view.DeckTheme;
 import view.GameView;
 import view.InfoPanels;
 import view.MenuView;
@@ -66,6 +67,7 @@ public final class MatchController implements GameView.Actions {
     };
     private final PauseTransition wait = new PauseTransition(CPU_DELAY);
     private final Playback playback = new Playback();
+    private DeckTheme deckTheme = DeckTheme.BRASS_COURT;
     private final ArrayDeque<String> journal = new ArrayDeque<>();
     private final ArrayList<Marble> marbles = new ArrayList<>();
     private Game game;
@@ -158,7 +160,7 @@ public final class MatchController implements GameView.Actions {
         clearInput();
         status = "Select a card. An Ace or King can field your first marble.";
         log("Opening hands dealt.");
-        match = new GameView(this, playback);
+        match = new GameView(this, playback, game.getPlayers().get(0).getColour(), deckTheme);
         showPage(match);
         refresh();
         match.requestFocus();
@@ -263,8 +265,17 @@ public final class MatchController implements GameView.Actions {
 
     @Override
     public void showSettings() {
-        panel("Settings", InfoPanels.settings(playback, playback::setSpeed), 550,
+        panel("Settings", InfoPanels.settings(playback, deckTheme, this::changeDeckTheme), 570,
                 "Done", this::closeNotice, null, null);
+    }
+
+    private void changeDeckTheme(DeckTheme theme) {
+        if (theme == deckTheme) return;
+        deckTheme = theme;
+        if (match != null) {
+            match.setDeckTheme(theme);
+            refresh();
+        }
     }
 
     @Override
