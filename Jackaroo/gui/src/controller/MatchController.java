@@ -31,6 +31,7 @@ import model.Colour;
 import model.card.Card;
 import model.card.standard.Ace;
 import model.card.standard.King;
+import model.card.standard.Seven;
 import model.player.CPU;
 import model.player.Marble;
 import model.player.Player;
@@ -93,6 +94,7 @@ public final class MatchController implements GameView.Actions {
 
     public void stop() {
         wait.stop();
+        if (match != null) match.cancelCardFlight();
     }
 
     public void bindKeys(Scene scene) {
@@ -111,6 +113,10 @@ public final class MatchController implements GameView.Actions {
                     dismiss.run();
                     event.consume();
                 }
+                return;
+            }
+            if (key == KeyCode.ESCAPE && match != null && match.dismissSplit()) {
+                event.consume();
                 return;
             }
             if (!interactive()) return;
@@ -181,8 +187,10 @@ public final class MatchController implements GameView.Actions {
 
     @Override
     public void changeSplit(int distance) {
-        split = distance;
-        refresh();
+        if (interactive() && selected instanceof Seven && marbles.size() == 2) {
+            split = distance;
+            refresh();
+        }
     }
 
     @Override
@@ -313,6 +321,16 @@ public final class MatchController implements GameView.Actions {
     }
 
     private void completeTurn(String action, List<TrapHit> traps) {
+        Player actor = activePlayer();
+        if (!game.isTurnSkipped()) {
+            Card card = actor.getSelectedCard();
+            if (card == null || !actor.getHand().contains(card)) card = actor.getHand().get(0);
+            if (match.animateCard(actor, card, () -> finishTurn(action, traps))) return;
+        }
+        finishTurn(action, traps);
+    }
+
+    private void finishTurn(String action, List<TrapHit> traps) {
         game.endPlayerTurn();
         recordCompletedTurn(action, traps);
         Colour winner = game.checkWin();
@@ -365,7 +383,7 @@ public final class MatchController implements GameView.Actions {
     }
 
     private boolean interactive() {
-        return game != null && dismiss == null && game.checkWin() == null
+        return game != null && dismiss == null && !match.cardInFlight() && game.checkWin() == null
                 && !game.isTurnSkipped() && activePlayer() == game.getPlayers().get(0);
     }
 
@@ -378,7 +396,7 @@ public final class MatchController implements GameView.Actions {
     }
 
     private void schedule() {
-        stop();
+        wait.stop();
         refresh();
         if (game != null && dismiss == null && game.checkWin() == null
                 && (game.isTurnSkipped() || activePlayer() instanceof CPU)) {
@@ -396,7 +414,9 @@ public final class MatchController implements GameView.Actions {
 
     private void panel(String heading, Node contents, double width,
                        String primaryText, Runnable primary, String secondaryText, Runnable secondary) {
-        stop();
+        if (match != null && match.cardInFlight()) return;
+        wait.stop();
+        if (match != null) match.dismissSplit();
         Label title = new Label(heading);
         title.getStyleClass().add("notice-title");
         Button action = new Button(primaryText);

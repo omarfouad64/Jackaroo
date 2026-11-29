@@ -1,5 +1,7 @@
 package view;
 
+import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
@@ -8,18 +10,19 @@ import java.util.StringJoiner;
 import app.JackarooApp;
 import engine.Game;
 import engine.board.Board.TrapHit;
+import engine.board.Cell;
 import engine.board.SafeZone;
 import javafx.animation.Interpolator;
 import javafx.animation.KeyFrame;
 import javafx.animation.KeyValue;
 import javafx.animation.Timeline;
 import javafx.css.PseudoClass;
+import javafx.geometry.Bounds;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
+import javafx.scene.canvas.Canvas;
 import javafx.scene.control.Button;
-import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
-import javafx.scene.control.ListCell;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Tooltip;
 import javafx.scene.layout.BorderPane;
@@ -34,6 +37,7 @@ import javafx.util.Duration;
 import model.Colour;
 import model.card.Card;
 import model.card.standard.Seven;
+import model.player.CPU;
 import model.player.Marble;
 import model.player.Player;
 
@@ -53,13 +57,6 @@ public final class GameView extends BorderPane {
     public record State(Game game, Card card, List<Marble> marbles, Integer split, boolean interactive,
                         String status, List<String> journal, List<TrapHit> traps, String instruction, String action) {}
 
-    private record Piece(Marble marble, String location, int number) {
-        @Override
-        public String toString() {
-            return TableTheme.colourName(marble.getColour()) + " · " + location;
-        }
-    }
-
     private static final PseudoClass SELECTED = PseudoClass.getPseudoClass("chosen");
     private static final PseudoClass ACTIVE = PseudoClass.getPseudoClass("active-turn");
     private static final PseudoClass YOUR_TURN = PseudoClass.getPseudoClass("your-turn");
@@ -68,6 +65,7 @@ public final class GameView extends BorderPane {
     private final Actions actions;
     private final Playback playback;
     private final Map<Card, FaceButton> cardButtons = new IdentityHashMap<>();
+    private final Map<Colour, List<Canvas>> computerHands = new EnumMap<>(Colour.class);
     private final BoardCanvas board;
     private final VBox seats = new VBox(7);
     private final VBox journal = new VBox(5);
@@ -83,16 +81,13 @@ public final class GameView extends BorderPane {
     private final Label selection = label("None", "selection-summary");
     private final VBox marbleSelection;
     private final Label location = label("Hover a cell to see its position.", "board-readout");
-    private final ComboBox<Integer> split = new ComboBox<>();
-    private final ComboBox<Piece> piecePicker = new ComboBox<>();
-    private final Label splitLabel = label("Seven split", "section-label");
-    private final Label splitPair = label("", "selection-summary");
-    private final HBox splitGroup = new HBox(8, splitLabel, split, splitPair);
+    private final SplitChooser split;
     private final Button play;
     private final Button discard;
     private final Button clear;
     private List<String> visibleJournal = List.of();
-    private boolean updating;
+    private CardFlight flight;
+    private Node flightOrigin;
 
     public GameView(Actions actions, Playback playback) {
         this.actions = actions;
@@ -114,50 +109,7 @@ public final class GameView extends BorderPane {
         instruction.setWrapText(true);
         instruction.setId("turn-instruction");
 
-        split.getItems().setAll(1, 2, 3, 4, 5, 6);
-        split.setId("split-distance");
-        split.setPromptText("Steps for #1");
-        split.setAccessibleText("First marble steps for a Seven split");
-        split.setOnAction(event -> {
-            if (!updating && split.getValue() != null) actions.changeSplit(split.getValue());
-        });
-        splitGroup.setAlignment(Pos.CENTER_LEFT);
-        piecePicker.setPromptText("Pick a marble");
-        piecePicker.setAccessibleText("Pick a marble on the track or in your safe zone");
-        piecePicker.setPrefWidth(174);
-        piecePicker.setId("marble-picker");
-        piecePicker.setButtonCell(new ListCell<>() {
-            @Override
-            protected void updateItem(Piece item, boolean empty) {
-                super.updateItem(item, empty);
-                setText(item == null ? "Pick a marble" : item.toString());
-            }
-        });
-        piecePicker.setCellFactory(list -> new ListCell<>() {
-            {
-                getStyleClass().add("marble-option");
-            }
-
-            @Override
-            protected void updateItem(Piece item, boolean empty) {
-                super.updateItem(item, empty);
-                if (empty || item == null) {
-                    pseudoClassStateChanged(SELECTED, false);
-                    setText(null);
-                    setAccessibleText(null);
-                    return;
-                }
-                int number = item.number();
-                pseudoClassStateChanged(SELECTED, number > 0);
-                setText(number > 0 ? "#" + number + "  " + item : item.toString());
-                setAccessibleText(number > 0 ? "Selected marble " + number + ", " + item : null);
-            }
-        });
-        piecePicker.setOnAction(event -> {
-            if (!updating && piecePicker.getValue() != null) actions.chooseMarble(piecePicker.getValue().marble());
-        });
-        playback.animateDropdown(split);
-        playback.animateDropdown(piecePicker);
+        split = new SplitChooser(playback, actions::changeSplit);
 
         play = button("Play card", "play-card", actions::playCard);
         play.getStyleClass().add("primary");
@@ -198,7 +150,7 @@ public final class GameView extends BorderPane {
                 legend(BoardCanvas.KeyIcon.SAFE, "Safe cell", "Protected finish"),
                 legend(BoardCanvas.KeyIcon.HOME, "Home tray", "Marbles off the track"),
                 legend(BoardCanvas.KeyIcon.TRAP, "Trap hit", "Marble sent home"),
-                location, marbleSelection);
+                marbleSelection, location);
         key.getStyleClass().add("board-key");
         key.setMinWidth(155);
         key.setMaxWidth(155);
@@ -209,7 +161,7 @@ public final class GameView extends BorderPane {
 
         VBox handPanel = new VBox(9, label("YOUR HAND", "section-label"), hand);
         handPanel.setMinWidth(424);
-        HBox buttons = new HBox(8, piecePicker, splitGroup, spacer(), play, discard, clear);
+        HBox buttons = new HBox(8, split, spacer(), play, discard, clear);
         buttons.setAlignment(Pos.CENTER_LEFT);
         VBox controls = new VBox(4, cardTitle, description, instruction, buttons);
         controls.getStyleClass().add("card-controls");
@@ -223,66 +175,112 @@ public final class GameView extends BorderPane {
     }
 
     public void render(State state) {
-        updating = true;
-        try {
-            Game game = state.game();
-            List<Player> players = game.getPlayers();
-            Colour current = game.getActivePlayerColour();
-            Colour next = game.getNextPlayerColour();
-            Player active = players.stream().filter(player -> player.getColour() == current).findFirst().orElseThrow();
-            boolean humanTurn = active == players.get(0);
-            String activeName = humanTurn ? "Your turn" : active.getName() + "’s turn";
-            String turnName = activeName + "  ·  " + TableTheme.colourName(current);
-            if (!turnName.equals(turn.getText())) {
-                turn.setText(turnName);
-                playback.reveal(turn, 0.45, 520);
-            }
-            turnPanel.pseudoClassStateChanged(YOUR_TURN, humanTurn);
-            round.setText("ROUND " + game.getRoundNumber());
-            status.setText(state.status());
-            board.render(game, state.marbles(), state.traps(), state.interactive());
-            seats.getChildren().setAll(players.stream().map(player -> seat(game, player, current, next)).toList());
-
-            if (!visibleJournal.equals(state.journal())) {
-                visibleJournal = state.journal();
-                journal.getChildren().setAll(visibleJournal.stream().map(text -> {
-                    Label line = label(text, "journal-line");
-                    line.setWrapText(true);
-                    line.setMinHeight(Region.USE_PREF_SIZE);
-                    line.setMaxWidth(Double.MAX_VALUE);
-                    return line;
-                }).toList());
-                journalScroll.setVvalue(0);
-            }
-            renderHand(players.get(0).getHand(), state.card(), state.interactive());
-            if (state.card() == null) {
-                cardTitle.setText("Choose a card");
-                cardDetail.setText("");
-            } else {
-                cardTitle.setText(CardFace.detail(state.card()));
-                cardDetail.setText(state.card().getDescription());
-            }
-            instruction.setText(state.instruction());
-            List<Piece> available = pieces(game, players.get(0).getColour(), state.marbles());
-            selection.setText(selectionLocations(state.marbles(), available));
-            marbleSelection.pseudoClassStateChanged(HAS_SELECTION, !state.marbles().isEmpty());
-            split.setValue(state.split());
-            splitPair.setText(state.split() == null ? "" : state.split() + " + " + (7 - state.split()));
-            boolean seven = state.card() instanceof Seven && state.marbles().size() == 2;
-            splitGroup.setVisible(seven);
-            splitGroup.setManaged(seven);
-            split.setDisable(!state.interactive());
-            play.setText(state.action());
-            play.setDisable(!state.interactive());
-            discard.setDisable(!state.interactive() || state.card() == null);
-            clear.setDisable(!state.interactive() || (state.card() == null && state.marbles().isEmpty()));
-            piecePicker.getSelectionModel().clearSelection();
-            piecePicker.setValue(null);
-            piecePicker.getItems().setAll(available);
-            piecePicker.setDisable(!state.interactive() || piecePicker.getItems().isEmpty());
-        } finally {
-            updating = false;
+        Game game = state.game();
+        List<Player> players = game.getPlayers();
+        Colour current = game.getActivePlayerColour();
+        Colour next = game.getNextPlayerColour();
+        Player active = players.stream().filter(player -> player.getColour() == current).findFirst().orElseThrow();
+        boolean humanTurn = active == players.get(0);
+        String activeName = humanTurn ? "Your move" : active.getName() + "’s move";
+        String turnName = activeName + "  ·  " + TableTheme.colourName(current);
+        boolean turnChanged = !turnName.equals(turn.getText());
+        if (turnChanged) {
+            turn.setText(turnName);
+            playback.reveal(turn, 0.45, 520);
         }
+        turnPanel.setStyle(TableTheme.seatStyle(current));
+        turnPanel.pseudoClassStateChanged(YOUR_TURN, humanTurn);
+        round.setText("ROUND " + game.getRoundNumber());
+        status.setText(state.status());
+        board.render(game, state.marbles(), state.traps(), state.interactive());
+        seats.getChildren().setAll(players.stream().map(player -> seat(game, player, current, next)).toList());
+        if (turnChanged) {
+            playback.reveal(seats.getChildren().get(players.indexOf(active)), .48, 440);
+        }
+
+        if (!visibleJournal.equals(state.journal())) {
+            visibleJournal = state.journal();
+            journal.getChildren().setAll(visibleJournal.stream().map(text -> {
+                Label line = label(text, "journal-line");
+                line.setWrapText(true);
+                line.setMinHeight(Region.USE_PREF_SIZE);
+                line.setMaxWidth(Double.MAX_VALUE);
+                return line;
+            }).toList());
+            journalScroll.setVvalue(0);
+            if (!journal.getChildren().isEmpty()) playback.reveal(journal.getChildren().get(0), .40, 450);
+        }
+        renderHand(players.get(0).getHand(), state.card(), state.interactive());
+        if (state.card() == null) {
+            cardTitle.setText("Choose a card");
+            cardDetail.setText("");
+        } else {
+            cardTitle.setText(CardFace.detail(state.card()));
+            cardDetail.setText(state.card().getDescription());
+        }
+        instruction.setText(state.instruction());
+        selection.setText(selectionLocations(game, state.marbles()));
+        marbleSelection.pseudoClassStateChanged(HAS_SELECTION, !state.marbles().isEmpty());
+        split.render(state.split(), state.interactive() && state.card() instanceof Seven && state.marbles().size() == 2);
+        play.setText(state.action());
+        play.setDisable(!state.interactive());
+        discard.setDisable(!state.interactive() || state.card() == null);
+        clear.setDisable(!state.interactive() || (state.card() == null && state.marbles().isEmpty()));
+    }
+
+    public boolean dismissSplit() {
+        return split.dismiss();
+    }
+
+    public boolean cardInFlight() {
+        return flight != null;
+    }
+
+    public boolean animateCard(Player player, Card card, Runnable landed) {
+        boolean faceDown = player instanceof CPU;
+        Node origin = cardButtons.get(card);
+        if (faceDown) {
+            List<Canvas> backs = computerHands.getOrDefault(player.getColour(), List.of());
+            int index = player.getHand().indexOf(card);
+            origin = index >= 0 && index < backs.size() ? backs.get(index) : null;
+        }
+        Bounds pit = board.firePitInScene();
+        if (origin == null || origin.getScene() == null || pit == null) return false;
+
+        Bounds start = sceneToLocal(origin.localToScene(origin.getLayoutBounds()));
+        if (start.getWidth() == 0 || start.getHeight() == 0) return false;
+        flight = new CardFlight(card, player.getColour(), faceDown, start, sceneToLocal(pit),
+                origin.getRotate(), playback, () -> {
+                    endFlight(player.getColour());
+                    landed.run();
+                });
+        flightOrigin = origin;
+        dismissSplit();
+        split.setDisable(true);
+        board.holdDuringFlight();
+        flightOrigin.setVisible(false);
+        hand.setMouseTransparent(true);
+        play.setDisable(true);
+        discard.setDisable(true);
+        clear.setDisable(true);
+        getChildren().add(flight);
+        flight.play();
+        return true;
+    }
+
+    public void cancelCardFlight() {
+        if (flight != null) endFlight(null);
+    }
+
+    private void endFlight(Colour landingColour) {
+        flight.stop();
+        getChildren().remove(flight);
+        flight = null;
+        flightOrigin.setVisible(true);
+        flightOrigin = null;
+        hand.setMouseTransparent(false);
+        split.setDisable(false);
+        board.releaseAfterFlight(landingColour);
     }
 
     private static HBox legend(BoardCanvas.KeyIcon symbol, String title, String details) {
@@ -294,16 +292,34 @@ public final class GameView extends BorderPane {
         return line;
     }
 
-    private static String selectionLocations(List<Marble> selected, List<Piece> available) {
-        if (selected.isEmpty()) return "None";
+    private static String selectionLocations(Game game, List<Marble> selected) {
+        if (selected.isEmpty()) return "Click a marble on the board";
         StringJoiner summary = new StringJoiner("\n");
         for (int i = 0; i < selected.size(); i++) {
             Marble marble = selected.get(i);
-            String location = available.stream().filter(piece -> piece.marble() == marble)
-                    .map(Piece::location).findFirst().orElse("Off board");
-            summary.add("#" + (i + 1) + "  " + TableTheme.colourName(marble.getColour()) + " · " + location);
+            summary.add("#" + (i + 1) + "  " + TableTheme.colourName(marble.getColour()) + " · "
+                    + marbleLocation(game, marble));
         }
         return summary.toString();
+    }
+
+    private static String marbleLocation(Game game, Marble marble) {
+        List<Cell> track = game.getBoard().getTrack();
+        for (int i = 0; i < track.size(); i++) {
+            Cell cell = track.get(i);
+            if (cell.getMarble() != marble) continue;
+            return switch (cell.getCellType()) {
+                case BASE -> "Base · Track " + (i + 1);
+                case ENTRY -> "Track " + (i + 1) + " · entry";
+                default -> "Track " + (i + 1);
+            };
+        }
+        for (SafeZone zone : game.getBoard().getSafeZones()) {
+            for (int i = 0; i < zone.getCells().size(); i++) {
+                if (zone.getCells().get(i).getMarble() == marble) return "Safe " + (i + 1);
+            }
+        }
+        return "Home";
     }
 
     private HBox seat(Game game, Player player, Colour current, Colour next) {
@@ -311,7 +327,7 @@ public final class GameView extends BorderPane {
         Label name = label(player.getName(), "seat-name");
         name.setMaxWidth(134);
         name.setTooltip(new Tooltip(player.getName()));
-        Label colourName = label(TableTheme.colourName(colour), "seat-detail");
+        Label colourName = label(TableTheme.colourName(colour), "seat-colour");
         boolean active = colour == current;
         Label flag = label(active ? "CURRENT TURN" : "NEXT TURN", "seat-flag");
         HBox detail = new HBox(6, colourName);
@@ -323,8 +339,26 @@ public final class GameView extends BorderPane {
         long count = safe.getCells().stream().filter(cell -> cell.getMarble() != null).count();
         int cards = player.getHand().size();
         Label stats = label(cards + (cards == 1 ? " card" : " cards") + "  /  " + count + " safe", "seat-detail");
-        HBox row = new HBox(9, new Circle(active ? 7 : 5, TableTheme.marble(colour)), identity, spacer(), stats);
+        VBox progress = new VBox(3);
+        progress.setAlignment(Pos.CENTER_RIGHT);
+        if (player instanceof CPU) {
+            HBox backs = new HBox(3);
+            backs.setAlignment(Pos.CENTER_RIGHT);
+            List<Canvas> visibleCards = new ArrayList<>();
+            for (int i = 0; i < cards; i++) {
+                Canvas back = new Canvas(16, 21);
+                back.getStyleClass().add("cpu-card-back");
+                CardFace.paintBack(back.getGraphicsContext2D(), back.getWidth(), back.getHeight(), colour);
+                visibleCards.add(back);
+            }
+            backs.getChildren().addAll(visibleCards);
+            computerHands.put(colour, visibleCards);
+            progress.getChildren().add(backs);
+        }
+        progress.getChildren().add(stats);
+        HBox row = new HBox(9, new Circle(active ? 7 : 5, TableTheme.marble(colour)), identity, spacer(), progress);
         row.getStyleClass().add("seat");
+        row.setStyle(TableTheme.seatStyle(colour));
         row.pseudoClassStateChanged(ACTIVE, active);
         row.setAlignment(Pos.CENTER_LEFT);
         return row;
@@ -400,30 +434,6 @@ public final class GameView extends BorderPane {
         }
     }
 
-    private List<Piece> pieces(Game game, Colour human, List<Marble> selected) {
-        var choices = new java.util.ArrayList<Piece>();
-        var track = game.getBoard().getTrack();
-        for (int i = 0; i < track.size(); i++) {
-            Marble piece = track.get(i).getMarble();
-            if (piece != null) {
-                String location = switch (track.get(i).getCellType()) {
-                    case BASE -> "Base · Track " + (i + 1);
-                    case ENTRY -> "Track " + (i + 1) + " · safe entry";
-                    default -> "Track " + (i + 1);
-                };
-                choices.add(new Piece(piece, location, selected.indexOf(piece) + 1));
-            }
-        }
-        for (SafeZone zone : game.getBoard().getSafeZones()) {
-            if (zone.getColour() != human) continue;
-            for (int i = 0; i < zone.getCells().size(); i++) {
-                Marble piece = zone.getCells().get(i).getMarble();
-                if (piece != null) choices.add(new Piece(piece, "Safe " + (i + 1), selected.indexOf(piece) + 1));
-            }
-        }
-        return choices;
-    }
-
     static Button button(String text, String id, Runnable action) {
         Button button = new Button(text);
         button.setId(id);
@@ -439,6 +449,7 @@ public final class GameView extends BorderPane {
 
     private static Node spacer() {
         Region region = new Region();
+        region.setMouseTransparent(true);
         HBox.setHgrow(region, Priority.ALWAYS);
         return region;
     }
