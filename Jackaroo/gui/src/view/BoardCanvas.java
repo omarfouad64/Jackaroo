@@ -9,6 +9,7 @@ import java.util.function.Consumer;
 import engine.Game;
 import engine.board.Board.TrapHit;
 import engine.board.Cell;
+import engine.board.CellType;
 import javafx.animation.Interpolator;
 import javafx.animation.KeyFrame;
 import javafx.animation.KeyValue;
@@ -44,6 +45,34 @@ final class BoardCanvas extends Region {
         new Point2D(530, 524), new Point2D(70, 524)
     };
     private static final String POSITION_HINT = "Hover a cell to see its position.";
+
+    enum KeyIcon {
+        TRACK, BASE, ENTRY, SAFE, HOME, TRAP;
+
+        Canvas preview() {
+            Canvas icon = new Canvas(38, 34);
+            icon.setMouseTransparent(true);
+            GraphicsContext g = icon.getGraphicsContext2D();
+            Point2D center = new Point2D(icon.getWidth() / 2, icon.getHeight() / 2);
+            Color colour = TableTheme.marble(Colour.BLUE);
+            switch (this) {
+                case TRACK -> trackMarker(g, center, CellType.NORMAL, colour);
+                case BASE -> trackMarker(g, center, CellType.BASE, colour);
+                case ENTRY -> trackMarker(g, center, CellType.ENTRY, colour);
+                case SAFE -> safeMarker(g, center, colour);
+                case HOME -> {
+                    g.translate(center.getX(), center.getY());
+                    g.scale(.38, .38);
+                    homeTray(g, Point2D.ZERO, colour, false);
+                    for (int i = 0; i < 4; i++) {
+                        drawMarble(g, homeSlot(Point2D.ZERO, i), colour, 6.5);
+                    }
+                }
+                case TRAP -> halo(g, center, 0);
+            }
+            return icon;
+        }
+    }
 
     private record Target(Point2D center, String description, Marble marble) {}
     private record Location(Point2D point, int trackIndex) {}
@@ -123,7 +152,7 @@ final class BoardCanvas extends Region {
             }
             moving = travel;
             progress.set(0);
-            motion = new Timeline(new KeyFrame(Duration.millis(560),
+            motion = new Timeline(new KeyFrame(Duration.millis(950),
                     new KeyValue(progress, 1, Interpolator.EASE_BOTH)));
             playback.bind(motion);
             motion.setOnFinished(event -> moving = Map.of());
@@ -234,17 +263,24 @@ final class BoardCanvas extends Region {
         Color paint = TableTheme.marble(colour);
         Player player = game.getPlayers().get(seat);
         boolean active = colour == game.getActivePlayerColour();
-        g.setFill(TableTheme.GROOVE);
-        g.fillRoundRect(center.getX() - 47, center.getY() - 32, 94, 64, 15, 15);
-        g.setStroke(active ? paint : MUTED_GOLD);
-        g.strokeRoundRect(center.getX() - 47, center.getY() - 32, 94, 64, 15, 15);
-        text(g, "HOME", center.getX(), center.getY() - 10, 10, paint, false);
+        homeTray(g, center, paint, active);
         int count = player.getMarbles().size();
         for (int i = 0; i < 4; i++) {
             Point2D slot = homePoint(seat, i);
             if (i < count) drawPiece(g, slot, player.getMarbles().get(i), 6.5);
             else ring(g, slot, 6.5, paint.deriveColor(0, 1, 1, 0.38), 1.2);
         }
+    }
+
+    private static void homeTray(GraphicsContext g, Point2D center, Color colour, boolean active) {
+        double x = center.getX() - 47;
+        double y = center.getY() - 32;
+        g.setFill(TableTheme.GROOVE);
+        g.fillRoundRect(x, y, 94, 64, 15, 15);
+        g.setStroke(active ? colour : MUTED_GOLD);
+        g.setLineWidth(active ? 2.5 : 1);
+        g.strokeRoundRect(x, y, 94, 64, 15, 15);
+        text(g, active ? "CURRENT HOME" : "HOME", center.getX(), center.getY() - 10, 10, colour, false);
     }
 
     private void drawSafe(GraphicsContext g, int seat, Colour colour) {
@@ -262,29 +298,25 @@ final class BoardCanvas extends Region {
             Point2D point = safePoint(seat, i);
             Cell cell = game.getBoard().getSafeZones().get(seat).getCells().get(i);
             Marble marble = cell.getMarble();
-            disk(g, point, 8, TableTheme.GROOVE);
-            ring(g, point, 8, paint, 1.25);
+            safeMarker(g, point, paint);
             drawPiece(g, point, marble, 6.5);
             addTarget(point, TableTheme.colourName(colour) + " safe cell " + (i + 1), marble);
         }
+    }
+
+    private static void safeMarker(GraphicsContext g, Point2D point, Color colour) {
+        disk(g, point, 8, TableTheme.GROOVE);
+        ring(g, point, 8, colour, 1.25);
     }
 
     private void drawTrackCell(GraphicsContext g, int index) {
         Point2D point = trackPoint(index, TRACK_RADIUS);
         Cell cell = game.getBoard().getTrack().get(index);
         Marble marble = cell.getMarble();
-        boolean base = index % 25 == 0;
-        boolean entry = index % 25 == 23;
+        boolean base = cell.getCellType() == CellType.BASE;
+        boolean entry = cell.getCellType() == CellType.ENTRY;
         Colour colour = base ? colourAt(index / 25) : colourAt((index / 25 + 1) % 4);
-        Color stroke = (base || entry) ? TableTheme.marble(colour) : MUTED_GOLD;
-        if (base) {
-            disk(g, point, 11, TableTheme.GROOVE);
-            ring(g, point, 10, stroke, 2.5);
-        } else if (entry) {
-            diamond(g, point, 6.5, stroke);
-        } else {
-            ring(g, point, 4.3, stroke, 1.05);
-        }
+        trackMarker(g, point, cell.getCellType(), TableTheme.marble(colour));
         if (hits.stream().anyMatch(hit -> hit.trackIndex() == index)) {
             halo(g, point, progress.get());
         }
@@ -297,6 +329,17 @@ final class BoardCanvas extends Region {
             zone += " · " + TableTheme.colourName(colour) + (base ? " base" : " safe entry");
         }
         addTarget(point, zone, marble);
+    }
+
+    private static void trackMarker(GraphicsContext g, Point2D point, CellType type, Color colour) {
+        switch (type) {
+            case BASE -> {
+                disk(g, point, 11, TableTheme.GROOVE);
+                ring(g, point, 10, colour, 2.5);
+            }
+            case ENTRY -> diamond(g, point, 6.5, colour);
+            default -> ring(g, point, 4.3, MUTED_GOLD, 1.05);
+        }
     }
 
     private static void drawPosition(GraphicsContext g, int index, Marble marble) {
@@ -353,7 +396,11 @@ final class BoardCanvas extends Region {
     }
 
     private static Point2D homePoint(int seat, int slot) {
-        return HOME[seat].add((slot - 1.5) * 18, 12);
+        return homeSlot(HOME[seat], slot);
+    }
+
+    private static Point2D homeSlot(Point2D center, int slot) {
+        return center.add((slot - 1.5) * 18, 12);
     }
 
     private static Point2D safePoint(int seat, int slot) {

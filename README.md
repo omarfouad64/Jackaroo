@@ -14,9 +14,9 @@ The first run downloads JavaFX 21 from Maven Central, checks the published check
 
 In VS Code, open the repository root and run **Tasks: Run Task → Run Jackaroo Rally** to build and launch the desktop game.
 
-Enter your name, select **Start match**, then choose a card from the hand at the bottom of the table. Select marbles on the board or with the marble picker. Use **Play card** to submit an action. The match log reports CPU moves, discards, and trap hits while the table shows who plays next.
+Enter a name using only letters and numbers, with at least two letters and up to 32 characters. Select **Start match**, then choose a card from the hand at the bottom of the table. Select marbles on the board or with the marble picker. Use **Play card** to submit an action. The match log reports plays, discards, and trap hits, and names whose marbles moved or who lost a card and must skip a turn. Scroll the log to review recent turns.
 
-Press **F11** or **Alt+Enter** to toggle fullscreen. **Settings** is available from both the main menu and the match. Choose **1×**, **2×**, or **4×** game speed. At 1×, each CPU has 1.8 seconds before acting. The same speed setting controls visual transitions. The **How to play** button opens the same sectioned guide from either screen.
+Press **F11** or **Alt+Enter** to toggle fullscreen. **Settings** is available from both the main menu and the match. Choose **1×**, **2×**, or **4×** game speed. CPUs act after 3.2, 1.6, or 0.8 seconds, respectively. The same multiplier controls visual transitions, including marble movement and dropdowns. The **How to play** button opens the same sectioned guide from either screen.
 
 ![Jackaroo Rally table with a selected Seven, two numbered marbles, and the current turn sidebar](docs/screenshots/match-table.png)
 
@@ -47,8 +47,8 @@ The course specification includes the full card table and the exceptions for blo
 | Control | Action |
 | --- | --- |
 | Click a card or marble again | Deselect that item. Numbered rings show the order of selected marbles. |
-| Marble picker | Select a piece by colour and location using the keyboard or mouse. |
-| Board Key and position tags | Identify bases, safe entries, home trays, safe cells, and trap hits. Hover a cell for its location. Occupied track cells show numbers from 1 to 100, and the key lists the locations of both selections. |
+| Marble picker | Select a piece by colour and location using the keyboard or mouse. Highlighted choices carry their selection number. Choose one again to deselect it. |
+| Board Key and position tags | Match the icons to bases, safe entries, home trays, safe cells, and trap hits on the board. Hover a cell for its location. Occupied track cells show numbers from 1 to 100. The **Selected marbles** panel lists each choice in order. |
 | Seven split | Select two marbles, then choose how many of the seven steps go to the first one. The second receives the remainder. |
 | **Discard** | Confirm that you want to send the selected card to the fire pit and pass the turn. |
 | **Clear** or **Esc** | Clear the selection. Esc also closes a popup. |
