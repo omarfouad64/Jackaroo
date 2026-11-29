@@ -25,17 +25,17 @@ public final class InfoPanels {
                         topic("At the start", "Enter a name and start a match. Each player has four marbles at home and draws four cards."),
                         topic("Get on the track", "Choose an Ace or King without selecting a marble. Field marble moves one from home to your base. Press F to find a fielding card in your hand.")),
                 section("Your turn",
-                        topic("Choose and prepare", "Select a card, then follow the instruction under its description. Click a marble or use the picker. Click a selected marble again to deselect it. The numbered rings show selection order."),
+                        topic("Choose and prepare", "Select a card, then follow the instruction under its description. Select marbles directly on the board. Select one again to deselect it. The numbered rings show selection order."),
                         topic("Play or pass", "The action button names the move you’re trying. If a choice is missing or a move is illegal, read the message and try again. Discard and confirm when you want to pass."),
                         topic("After you play", "The card goes to the fire pit and play moves clockwise. The seat list marks who is playing and who is next. Players draw fresh hands each round.")),
                 section("Special cards",
                         topic("Ace, King, Four and Five", "Ace and King can field from home. King can capture along its path. Four moves your marble backwards. Five moves a track marble of either side."),
-                        topic("Seven and Jack", "Select one marble for a straight move. With two of your marbles selected, assign 1–6 steps to marble #1 for a Seven split. Jack swaps one of yours with an eligible opposing marble."),
+                        topic("Seven and Jack", "Select one marble for a straight move. For a Seven split, select two of your marbles and hover over or open Seven split. Choose 1–6 steps for marble #1. Marble #2 moves the rest. Jack swaps one of yours with an eligible opposing marble."),
                         topic("Ten, Queen, Burner and Saver", "Ten and Queen can force an opponent to discard and skip a turn. Burner sends an opponent’s track marble home. Saver sends one of your track marbles to a vacant safe cell.")),
                 section("Board & shortcuts",
                         topic("Read the track", "Track positions run 1–100 clockwise. Bases field marbles. Diamonds mark where each safe lane begins. A trap sends a marble home and relocates."),
                         topic("Finish safely", "Go through your own entry with an exact count. Opponents cannot capture marbles in your safe zone. The first player with four safe marbles wins."),
-                        topic("Keyboard", "F fields with a card. Esc clears selections or closes a panel. F11 or Alt+Enter toggles fullscreen. Ctrl/⌘ + 1–4 fields a seat for a board demonstration without spending a card.")));
+                        topic("Keyboard", "F fields with a card. Use Tab and Enter or Space to open Seven split and choose a distance. Esc closes the choices or a panel, or clears selections. F11 or Alt+Enter toggles fullscreen. Ctrl/⌘ + 1–4 fields a seat for a board demonstration without spending a card.")));
         sections.setId("play-guide");
         sections.setTabClosingPolicy(TabPane.TabClosingPolicy.UNAVAILABLE);
         sections.setPrefHeight(370);

@@ -8,16 +8,24 @@ final class TableTheme {
     static final Color SURFACE = Color.web("#133739");
     static final Color GOLD = Color.web("#d2ad73");
     static final Color IVORY = Color.web("#f4e5cb");
+    private static final Color RED = Color.web("#ff5963");
+    private static final Color GREEN = Color.web("#5ee56e");
+    private static final Color BLUE = Color.web("#49b5ff");
+    private static final Color YELLOW = Color.web("#ffda46");
 
     private TableTheme() {}
 
     static Color marble(Colour colour) {
         return switch (colour) {
-            case RED -> Color.web("#ec8b72");
-            case GREEN -> Color.web("#a5cc87");
-            case BLUE -> Color.web("#82b8d4");
-            case YELLOW -> Color.web("#edbf62");
+            case RED -> RED;
+            case GREEN -> GREEN;
+            case BLUE -> BLUE;
+            case YELLOW -> YELLOW;
         };
+    }
+
+    static String seatStyle(Colour colour) {
+        return "-rally-seat-colour: #" + marble(colour).toString().substring(2, 8) + ";";
     }
 
     static String colourName(Colour colour) {

@@ -41,7 +41,7 @@ final class TurnGuide {
         } else if (!card.validateMarbleColours(selection)) {
             problem = "Change which marbles are selected. " + instruction;
         } else if (card instanceof Seven && count == 2 && split == null) {
-            problem = "Choose the steps for marble #1 in Seven split. Marble #2 moves the remaining steps.";
+            problem = "Hover over or open Seven split, then choose the steps for marble #1. Marble #2 moves the remaining steps.";
         }
         return new Cue(instruction, button, problem);
     }
@@ -50,7 +50,7 @@ final class TurnGuide {
         if (fields) return "Select one of your marbles to move it, or leave every marble deselected to field from home.";
         if (forcesDiscard) return "Select one of your marbles to move it, or leave every marble deselected to force a discard.";
         if (card instanceof Jack) return "Select one of your marbles to move, or add an opponent's track marble to swap.";
-        if (card instanceof Seven) return "Select one of your marbles to move seven, or select two and choose how to split the steps.";
+        if (card instanceof Seven) return "Select one marble to move seven. With two selected, hover over or open Seven split to choose the steps.";
         if (card instanceof Five) return "Select one marble on the track. It can belong to any player.";
         if (card instanceof Burner) return "Select one opponent's track marble to send it home.";
         return "Select one of your marbles on the board.";
