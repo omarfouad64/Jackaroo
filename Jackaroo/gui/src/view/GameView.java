@@ -61,7 +61,8 @@ public final class GameView extends BorderPane {
     private static final PseudoClass ACTIVE = PseudoClass.getPseudoClass("active-turn");
     private static final PseudoClass YOUR_TURN = PseudoClass.getPseudoClass("your-turn");
     private static final PseudoClass HAS_SELECTION = PseudoClass.getPseudoClass("has-selection");
-    private static final PseudoClass HOVER_SUPPRESSED = PseudoClass.getPseudoClass("hover-suppressed");
+    private static final double HAND_CARD_WIDTH = 84;
+    private static final double HAND_CARD_HEIGHT = 90;
     private final Actions actions;
     private final Playback playback;
     private final Map<Card, FaceButton> cardButtons = new IdentityHashMap<>();
@@ -88,13 +89,15 @@ public final class GameView extends BorderPane {
     private List<String> visibleJournal = List.of();
     private CardFlight flight;
     private Node flightOrigin;
+    private DeckTheme deckTheme;
 
-    public GameView(Actions actions, Playback playback) {
+    public GameView(Actions actions, Playback playback, Colour playerColour, DeckTheme deckTheme) {
         this.actions = actions;
         this.playback = playback;
+        this.deckTheme = deckTheme;
         getStyleClass().add("match");
         setId("match-view");
-        board = new BoardCanvas(actions::chooseMarble, location::setText, playback);
+        board = new BoardCanvas(actions::chooseMarble, location::setText, playback, deckTheme);
         board.setPrefWidth(710);
         board.setPrefHeight(615);
         round.setId("round-number");
@@ -124,6 +127,9 @@ public final class GameView extends BorderPane {
         setTop(header);
 
         turnPanel = new VBox(4, label("CURRENT TURN", "section-label"), turn, status);
+        turn.setId("active-player");
+        turn.setWrapText(true);
+        turn.setMinHeight(Region.USE_PREF_SIZE);
         turnPanel.getStyleClass().add("turn-panel");
         journalScroll.getStyleClass().add("match-log-scroll");
         journalScroll.setId("match-log");
@@ -144,12 +150,12 @@ public final class GameView extends BorderPane {
         marbleSelection = new VBox(4, label("SELECTED MARBLES", "section-label"), selection);
         marbleSelection.getStyleClass().add("marble-selection");
         VBox key = new VBox(12, label("BOARD KEY", "section-label"),
-                legend(BoardCanvas.KeyIcon.TRACK, "Track", "100 cells, clockwise"),
-                legend(BoardCanvas.KeyIcon.BASE, "Base", "Field from home"),
-                legend(BoardCanvas.KeyIcon.ENTRY, "Safe entry", "Start of a safe lane"),
-                legend(BoardCanvas.KeyIcon.SAFE, "Safe cell", "Protected finish"),
-                legend(BoardCanvas.KeyIcon.HOME, "Home tray", "Marbles off the track"),
-                legend(BoardCanvas.KeyIcon.TRAP, "Trap hit", "Marble sent home"),
+                legend(BoardCanvas.KeyIcon.TRACK, playerColour, "Track", "100 cells, clockwise"),
+                legend(BoardCanvas.KeyIcon.BASE, playerColour, "Base", "Field from home"),
+                legend(BoardCanvas.KeyIcon.ENTRY, playerColour, "Safe entry", "Start of a safe lane"),
+                legend(BoardCanvas.KeyIcon.SAFE, playerColour, "Safe cell", "Protected finish"),
+                legend(BoardCanvas.KeyIcon.HOME, playerColour, "Home tray", "Marbles off the track"),
+                legend(BoardCanvas.KeyIcon.TRAP, playerColour, "Trap hit", "Marble sent home"),
                 marbleSelection, location);
         key.getStyleClass().add("board-key");
         key.setMinWidth(155);
@@ -159,8 +165,8 @@ public final class GameView extends BorderPane {
         HBox.setHgrow(board, Priority.ALWAYS);
         setCenter(center);
 
-        VBox handPanel = new VBox(9, label("YOUR HAND", "section-label"), hand);
-        handPanel.setMinWidth(424);
+        VBox handPanel = new VBox(7, label("YOUR HAND", "section-label"), hand);
+        handPanel.setMinWidth(380);
         HBox buttons = new HBox(8, split, spacer(), play, discard, clear);
         buttons.setAlignment(Pos.CENTER_LEFT);
         VBox controls = new VBox(4, cardTitle, description, instruction, buttons);
@@ -181,8 +187,7 @@ public final class GameView extends BorderPane {
         Colour next = game.getNextPlayerColour();
         Player active = players.stream().filter(player -> player.getColour() == current).findFirst().orElseThrow();
         boolean humanTurn = active == players.get(0);
-        String activeName = humanTurn ? "Your move" : active.getName() + "’s move";
-        String turnName = activeName + "  ·  " + TableTheme.colourName(current);
+        String turnName = active.getName();
         boolean turnChanged = !turnName.equals(turn.getText());
         if (turnChanged) {
             turn.setText(turnName);
@@ -236,6 +241,13 @@ public final class GameView extends BorderPane {
         return flight != null;
     }
 
+    public void setDeckTheme(DeckTheme theme) {
+        if (deckTheme == theme) return;
+        deckTheme = theme;
+        board.setDeckTheme(theme);
+        cardButtons.values().forEach(FaceButton::paint);
+    }
+
     public boolean animateCard(Player player, Card card, Runnable landed) {
         boolean faceDown = player instanceof CPU;
         Node origin = cardButtons.get(card);
@@ -250,7 +262,7 @@ public final class GameView extends BorderPane {
         Bounds start = sceneToLocal(origin.localToScene(origin.getLayoutBounds()));
         if (start.getWidth() == 0 || start.getHeight() == 0) return false;
         flight = new CardFlight(card, player.getColour(), faceDown, start, sceneToLocal(pit),
-                origin.getRotate(), playback, () -> {
+                origin.getRotate(), deckTheme, playback, () -> {
                     endFlight(player.getColour());
                     landed.run();
                 });
@@ -283,11 +295,11 @@ public final class GameView extends BorderPane {
         board.releaseAfterFlight(landingColour);
     }
 
-    private static HBox legend(BoardCanvas.KeyIcon symbol, String title, String details) {
+    private static HBox legend(BoardCanvas.KeyIcon symbol, Colour playerColour, String title, String details) {
         Label name = label(title, "key-title");
         Label description = label(details, "key-item");
         description.setWrapText(true);
-        HBox line = new HBox(7, symbol.preview(), new VBox(1, name, description));
+        HBox line = new HBox(7, symbol.preview(playerColour), new VBox(1, name, description));
         line.setAlignment(Pos.CENTER_LEFT);
         return line;
     }
@@ -348,7 +360,7 @@ public final class GameView extends BorderPane {
             for (int i = 0; i < cards; i++) {
                 Canvas back = new Canvas(16, 21);
                 back.getStyleClass().add("cpu-card-back");
-                CardFace.paintBack(back.getGraphicsContext2D(), back.getWidth(), back.getHeight(), colour);
+                CardFace.paintBack(back.getGraphicsContext2D(), back.getWidth(), back.getHeight(), colour, deckTheme);
                 visibleCards.add(back);
             }
             backs.getChildren().addAll(visibleCards);
@@ -378,44 +390,41 @@ public final class GameView extends BorderPane {
     }
 
     private final class FaceButton extends Button {
+        private final Card card;
+        private final Canvas face = new Canvas(HAND_CARD_WIDTH, HAND_CARD_HEIGHT);
         private Timeline motion;
         private boolean chosen;
         private boolean hoverSuppressed;
 
         FaceButton(Card card) {
-            Label rank = label(CardFace.rank(card), "card-rank");
-            Label suit = label(CardFace.suit(card), "card-suit");
-            Label name = label(CardFace.title(card), "card-name");
-            name.setWrapText(true);
-            VBox face = new VBox(1, rank, suit, name);
-            face.setAlignment(Pos.CENTER_LEFT);
+            this.card = card;
             getStyleClass().add("playing-card");
-            if (CardFace.suit(card).equals("♥") || CardFace.suit(card).equals("♦")) getStyleClass().add("warm-card");
             setGraphic(face);
+            paint();
             setAccessibleText(CardFace.detail(card));
             setAccessibleHelp(card.getDescription());
             setTooltip(new Tooltip(card.getDescription()));
             setOnAction(event -> actions.chooseCard(card));
             hoverProperty().addListener((property, previous, hovered) -> {
-                if (!hovered) setHoverSuppressed(false);
+                if (!hovered) hoverSuppressed = false;
                 settle();
             });
             disabledProperty().addListener((property, previous, disabled) -> settle());
         }
 
+        void paint() {
+            face.getGraphicsContext2D().clearRect(0, 0, HAND_CARD_WIDTH, HAND_CARD_HEIGHT);
+            CardFace.paintFront(face.getGraphicsContext2D(), 0, 0, HAND_CARD_WIDTH, HAND_CARD_HEIGHT, card, deckTheme);
+        }
+
         void update(boolean selected, boolean interactive) {
             setDisable(!interactive);
             if (selected != chosen) {
-                setHoverSuppressed(!selected && isHover());
+                hoverSuppressed = !selected && isHover();
                 chosen = selected;
                 pseudoClassStateChanged(SELECTED, chosen);
                 settle();
             }
-        }
-
-        private void setHoverSuppressed(boolean suppressed) {
-            hoverSuppressed = suppressed;
-            pseudoClassStateChanged(HOVER_SUPPRESSED, suppressed);
         }
 
         private void settle() {

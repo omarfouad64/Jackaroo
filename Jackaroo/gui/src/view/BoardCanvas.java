@@ -46,6 +46,7 @@ final class BoardCanvas extends Region {
     private static final double PIT_CARD_TOP = CENTER - 26;
     private static final Color MUTED_GOLD = Color.web("#8c794e");
     private static final Color HATCH = Color.web("#244549");
+    private static final Color TRAP_INK = Color.web("#f5a278");
     private static final Point2D[] HOME = {
         new Point2D(70, 76), new Point2D(530, 76),
         new Point2D(530, 524), new Point2D(70, 524)
@@ -55,12 +56,12 @@ final class BoardCanvas extends Region {
     enum KeyIcon {
         TRACK, BASE, ENTRY, SAFE, HOME, TRAP;
 
-        Canvas preview() {
+        Canvas preview(Colour playerColour) {
             Canvas icon = new Canvas(38, 34);
             icon.setMouseTransparent(true);
             GraphicsContext g = icon.getGraphicsContext2D();
             Point2D center = new Point2D(icon.getWidth() / 2, icon.getHeight() / 2);
-            Color colour = TableTheme.marble(Colour.BLUE);
+            Color colour = TableTheme.marble(playerColour);
             switch (this) {
                 case TRACK -> trackMarker(g, center, CellType.NORMAL, colour);
                 case BASE -> trackMarker(g, center, CellType.BASE, colour);
@@ -74,7 +75,7 @@ final class BoardCanvas extends Region {
                         drawMarble(g, homeSlot(Point2D.ZERO, i), colour, 6.5);
                     }
                 }
-                case TRAP -> halo(g, center, 0);
+                case TRAP -> halo(g, center, 0, colour);
             }
             return icon;
         }
@@ -114,10 +115,12 @@ final class BoardCanvas extends Region {
     private Colour pendingLanding;
     private Colour landing;
     private Marble hovered;
+    private DeckTheme deckTheme;
 
-    BoardCanvas(Consumer<Marble> select, Consumer<String> readout, Playback playback) {
+    BoardCanvas(Consumer<Marble> select, Consumer<String> readout, Playback playback, DeckTheme deckTheme) {
         this.select = select;
         this.playback = playback;
+        this.deckTheme = deckTheme;
         progress.addListener((property, previous, value) -> paint());
         getChildren().add(canvas);
         setMinSize(0, 0);
@@ -142,6 +145,11 @@ final class BoardCanvas extends Region {
                 this.select.accept(target.marble());
             }
         });
+    }
+
+    void setDeckTheme(DeckTheme theme) {
+        deckTheme = theme;
+        paint();
     }
 
     void render(Game game, List<Marble> selection, List<TrapHit> trapHits, boolean canSelect) {
@@ -368,9 +376,9 @@ final class BoardCanvas extends Region {
         boolean base = cell.getCellType() == CellType.BASE;
         boolean entry = cell.getCellType() == CellType.ENTRY;
         Colour colour = base ? colourAt(index / 25) : colourAt((index / 25 + 1) % 4);
-        trackMarker(g, point, cell.getCellType(), TableTheme.marble(colour));
+        trackMarker(g, point, cell.getCellType(), base || entry ? TableTheme.marble(colour) : MUTED_GOLD);
         if (hits.stream().anyMatch(hit -> hit.trackIndex() == index)) {
-            halo(g, point, progress.get());
+            halo(g, point, progress.get(), TRAP_INK);
         }
         drawPiece(g, point, marble, base ? 7.5 : 6.4);
         if (marble != null || base) {
@@ -390,7 +398,7 @@ final class BoardCanvas extends Region {
                 ring(g, point, 10, colour, 2.5);
             }
             case ENTRY -> diamond(g, point, 6.5, colour);
-            default -> ring(g, point, 4.3, MUTED_GOLD, 1.05);
+            default -> ring(g, point, 4.3, colour, 1.05);
         }
     }
 
@@ -421,7 +429,7 @@ final class BoardCanvas extends Region {
         if (top == null) {
             text(g, "Empty", CENTER, CENTER + 10, 21, TableTheme.IVORY, true);
         } else {
-            CardFace.paintFront(g, CENTER - PIT_CARD_WIDTH / 2, PIT_CARD_TOP, PIT_CARD_WIDTH, PIT_CARD_HEIGHT, top);
+            CardFace.paintFront(g, CENTER - PIT_CARD_WIDTH / 2, PIT_CARD_TOP, PIT_CARD_WIDTH, PIT_CARD_HEIGHT, top, deckTheme);
             text(g, CardFace.title(top), CENTER, CENTER + 50, 12, TableTheme.IVORY, false);
         }
     }
@@ -465,9 +473,9 @@ final class BoardCanvas extends Region {
         return trackPoint(Math.floorMod(seat * 25 - 2, 100), 194 - slot * 23);
     }
 
-    private static void halo(GraphicsContext g, Point2D point, double progress) {
-        ring(g, point, 11, Color.web("#f5a278"), 2);
-        ring(g, point, 15 + 16 * progress, Color.web("#f5a278", Math.max(.20, 1 - progress)), 1.3);
+    private static void halo(GraphicsContext g, Point2D point, double progress, Color colour) {
+        ring(g, point, 11, colour, 2);
+        ring(g, point, 15 + 16 * progress, colour.deriveColor(0, 1, 1, Math.max(.20, 1 - progress)), 1.3);
     }
 
     private static void drawMarble(GraphicsContext g, Point2D point, Color paint, double radius) {

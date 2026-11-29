@@ -21,7 +21,7 @@ final class CardFlight extends Canvas {
     private final Timeline motion;
 
     CardFlight(Card card, Colour colour, boolean faceDown, Bounds start, Bounds end,
-               double startAngle, Playback playback, Runnable landed) {
+               double startAngle, DeckTheme deckTheme, Playback playback, Runnable landed) {
         super(WIDTH, HEIGHT);
         setId("card-flight");
         setManaged(false);
@@ -36,13 +36,13 @@ final class CardFlight extends Canvas {
             position(from, control, to, start, end, startAngle, faceDown, t);
             if (faceDown && previous.doubleValue() < .51 && t >= .51) {
                 getGraphicsContext2D().clearRect(0, 0, WIDTH, HEIGHT);
-                CardFace.paintFront(getGraphicsContext2D(), 0, 0, WIDTH, HEIGHT, card);
+                CardFace.paintFront(getGraphicsContext2D(), 0, 0, WIDTH, HEIGHT, card, deckTheme);
             }
         });
         if (faceDown) {
-            CardFace.paintBack(getGraphicsContext2D(), WIDTH, HEIGHT, colour);
+            CardFace.paintBack(getGraphicsContext2D(), WIDTH, HEIGHT, colour, deckTheme);
         } else {
-            CardFace.paintFront(getGraphicsContext2D(), 0, 0, WIDTH, HEIGHT, card);
+            CardFace.paintFront(getGraphicsContext2D(), 0, 0, WIDTH, HEIGHT, card, deckTheme);
         }
         position(from, control, to, start, end, startAngle, faceDown, 0);
         motion = new Timeline(new KeyFrame(Duration.millis(840),
