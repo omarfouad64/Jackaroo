@@ -87,7 +87,10 @@
 
 .match {
     -fx-background-color: #10292b;
-    -fx-padding: 0 16 10 16;
+    -fx-background-image: url("table-felt.png");
+    -fx-background-size: 100% 100%;
+    -fx-background-repeat: no-repeat;
+    -fx-padding: 26 28 26;
 }
 .table-header {
     -fx-pref-height: 53;
@@ -97,7 +100,7 @@
 }
 .small-title { -fx-font-family: "Georgia"; -fx-font-size: 26px; }
 .table-body { -fx-padding: 4 0; }
-.board-key { -fx-padding: 25 0 0 5; }
+.board-key { -fx-padding: 18 0 0 3; }
 .key-title { -fx-text-fill: #f4e5cb; -fx-font-weight: bold; -fx-font-size: 13px; }
 .key-item { -fx-text-fill: #bfd2c9; -fx-font-size: 12px; }
 .board-readout {
@@ -107,7 +110,7 @@
     -fx-font-size: 13px;
     -fx-text-fill: #f5e7cb;
 }
-.sidebar { -fx-padding: 18 0 9 0; }
+.sidebar { -fx-padding: 16 0 7 0; }
 .turn-panel {
     -fx-background-color: #173c40;
     -fx-background-radius: 8;
@@ -160,7 +163,7 @@
     -fx-background-radius: 8;
     -fx-border-color: #4c6054;
     -fx-border-radius: 8;
-    -fx-padding: 8 11;
+    -fx-padding: 10 12;
 }
 .card-controls { -fx-padding: 0 4; }
 .playing-card {
@@ -174,7 +177,9 @@
     -fx-padding: 6 10;
     -fx-min-width: 94;
     -fx-pref-width: 94;
-    -fx-min-height: 89;
+    -fx-min-height: 104;
+    -fx-pref-height: 104;
+    -fx-max-height: 104;
 }
 .playing-card:hover { -fx-background-color: #fff0d2; }
 .playing-card:hover-suppressed:hover { -fx-background-color: linear-gradient(to bottom, #f2e5ca, #e4cfaa); }
