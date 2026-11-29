@@ -157,39 +157,23 @@
     -fx-background-radius: 8;
     -fx-border-color: #4c6054;
     -fx-border-radius: 8;
-    -fx-padding: 10 12;
+    -fx-padding: 7 12;
 }
 .card-controls { -fx-padding: 0 4; }
 .playing-card {
-    -fx-background-color: linear-gradient(to bottom, #f2e5ca, #e4cfaa);
+    -fx-background-color: transparent;
     -fx-background-insets: 0;
-    -fx-border-color: #d7a76d;
-    -fx-border-width: 2;
+    -fx-border-width: 0;
     -fx-background-radius: 7;
-    -fx-border-radius: 7;
-    -fx-alignment: top-left;
-    -fx-padding: 6 10;
-    -fx-min-width: 94;
-    -fx-pref-width: 94;
-    -fx-min-height: 104;
-    -fx-pref-height: 104;
-    -fx-max-height: 104;
+    -fx-alignment: center;
+    -fx-padding: 0;
 }
-.playing-card:hover { -fx-background-color: #fff0d2; }
-.playing-card:hover-suppressed:hover { -fx-background-color: linear-gradient(to bottom, #f2e5ca, #e4cfaa); }
+.playing-card:hover { -fx-background-color: transparent; }
 .playing-card:disabled { -fx-opacity: .74; }
-.playing-card:focused { -fx-border-color: #d7a76d; }
-.playing-card:focus-visible { -fx-border-color: #905727; }
+.playing-card:focus-visible { -fx-effect: dropshadow(gaussian, #fff4d7, 6, .38, 0, 0); }
 .playing-card:chosen {
-    -fx-background-color: #fff4d7;
-    -fx-border-color: #f2b36e;
     -fx-effect: dropshadow(gaussian, #ffc27985, 10, .3, 0, 0);
 }
-.playing-card .label { -fx-text-fill: #1a3636; }
-.playing-card.warm-card .card-suit, .playing-card.warm-card .card-rank { -fx-text-fill: #973f35; }
-.card-rank { -fx-font-family: "Georgia"; -fx-font-size: 26px; }
-.card-suit { -fx-font-size: 15px; }
-.card-name { -fx-font-size: 12px; -fx-font-weight: bold; }
 .card-detail-title { -fx-font-family: "Georgia"; -fx-font-size: 23px; }
 .card-detail { -fx-line-spacing: 2; }
 .card-description { -fx-font-size: 14px; -fx-fill: #e2ede4; }
@@ -242,6 +226,19 @@
     -fx-background-radius: 6;
     -fx-padding: 12;
 }
+.deck-theme {
+    -fx-background-color: #193638;
+    -fx-background-insets: 0;
+    -fx-background-radius: 7;
+    -fx-border-color: #486160;
+    -fx-border-radius: 7;
+    -fx-padding: 9;
+    -fx-cursor: hand;
+}
+.deck-theme:hover { -fx-background-color: #294645; }
+.deck-theme:selected { -fx-border-color: #e3b875; -fx-background-color: #314844; }
+.deck-theme:focus-visible { -fx-border-color: #fff0c4; }
+.deck-theme-name { -fx-font-size: 14px; -fx-font-weight: bold; }
 .tab-pane .tab-header-area .tab-header-background { -fx-background-color: #122b2d; }
 .tab-pane .tab { -fx-background-color: #233f41; -fx-padding: 5 9; }
 .tab-pane .tab:selected { -fx-background-color: #41615e; }

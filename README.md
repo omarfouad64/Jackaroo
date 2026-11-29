@@ -18,9 +18,11 @@ Enter a name using only letters and numbers, with at least two letters and up to
 
 Press **F11** or **Alt+Enter** to toggle fullscreen. **Settings** is available from both the main menu and the match. Choose **1×**, **2×**, or **4×** game speed. Before playing a card, each CPU waits 3.2, 1.6, or 0.8 seconds, respectively. The same multiplier controls card and marble motion. The **How to play** button opens the same sectioned guide from either screen.
 
-![Omar's turn in Jackaroo Rally with two numbered marbles, the horizontal Seven split choices, and three concealed CPU hands](docs/screenshots/match-table.png)
+Under **Settings → Deck theme**, choose **Brass Court** for engraved portraits on warm ivory or **Night Observatory** for silver figures and midnight star charts. Preview the Jack, Queen, King, and card back in Settings. The selected theme applies to cards in hand, CPU backs, card flights, and the fire pit, and carries over to new matches in the same session.
 
-[View the main menu](docs/screenshots/main-menu.png) · [See a card in flight](docs/screenshots/card-flight.png)
+![Omar's turn in Jackaroo Rally with the Brass Court deck, compact hand, and red Board Key icons](docs/screenshots/match-table.png)
+
+[View the main menu](docs/screenshots/main-menu.png) · [Preview both themes in Settings](docs/screenshots/deck-settings.png) · [See a Night Observatory card in flight](docs/screenshots/card-flight.png)
 
 ## How to play
 
@@ -48,22 +50,22 @@ The course specification includes the full card table and the exceptions for blo
 | --- | --- |
 | Click a card or marble again | Deselect that item. Numbered rings show the order of selected marbles. |
 | Board | Click a marble on the track or in a safe lane to select it. Click it again to deselect it. |
-| Board Key and position tags | Match the icons to bases, safe entries, home trays, safe cells, and trap hits on the board. Hover a cell for its location. Occupied track cells show numbers from 1 to 100. The **Selected marbles** panel lists each choice in order. |
+| Board Key and position tags | The legend uses your seat colour. Match its shapes to bases, safe entries, home trays, safe cells, and trap hits. Hover a cell for its location. Occupied track cells show numbers from 1 to 100. The **Selected marbles** panel lists each choice in order. |
 | **Seven split** | Select two of your marbles. Hover over or press **Seven split**, then choose 1–6 steps for the first marble from the horizontal row. The second receives the remainder. |
 | **Discard** | Confirm that you want to send the selected card to the fire pit and pass the turn. |
 | **Clear** or **Esc** | Clear the selection. Esc also closes a popup. |
 | **F** | Use an Ace or King from your hand to field a marble. |
 | **Ctrl/⌘ + 1–4** | During the human turn, field a marble for the numbered seat. This course demonstration shortcut bypasses card consumption and keeps the current turn. |
 
-The board shows all home and safe zones, the top card in the fire pit, and a pulse where a trap was triggered. Played cards travel from each seat to the fire pit before the next turn begins. The seat list shows each player's colour, remaining hand size, and safe-zone progress. CPU cards appear face down until played, when the moving card flips to reveal its face. Marbles animate across the board, and hand cards lift on hover or selection. The full selected card description stays visible above the controls. The winner screen offers a rematch or a return to the main menu. **Sound settings** is reserved in Settings for a future audio feature.
+The board shows all home and safe zones, the top card in the fire pit, and a pulse where a trap was triggered. Played cards travel from each seat to the fire pit before the next turn begins. The **Current turn** panel shows the active player's name in their seat colour. The seat list shows each player's hand size and safe-zone progress. CPU cards appear face down until played, when the moving card flips to reveal its face. Marbles animate across the board, and hand cards lift on hover or selection. The full selected card description stays visible above the controls. The winner screen offers a rematch or a return to the main menu. **Sound settings** is reserved in Settings for a future audio feature.
 
 ## Architecture
 
 - **Model.** `engine.Game`, `Board`, players, and cards own the rules and match state. The engine builds and tests without JavaFX. The Seven split rolls back if either part is invalid, and the board reports trap hits to the controller.
-- **View.** The JavaFX menu and table render the board, hand, and status. Original JavaFX drawing code creates the inlays, track, and marbles. The layout scales to the desktop window.
+- **View.** The JavaFX menu and table render the board, hand, and status. Original JavaFX drawing code creates the illustrated decks, track, inlays, and marbles. The shorter hand area gives the square board more room as the layout scales to the desktop window.
 - **Controller.** `MatchController` translates mouse and keyboard input into model actions, paces CPU turns, and presents errors and match results. It cancels queued turns when leaving the current match.
 
-Mini Metro and Azul informed route legibility and piece contrast. Balatro informed the speed control and the small motion cues on cards. Rally’s table uses an original teal felt texture with brass lines set outside the play area. The turn heading, marbles, bases, safe lanes, home trays, and CPU card backs share the same red, blue, green, and yellow seat colours. Numbered rings track selection order, and coral pulses mark trap hits. [Mini Metro](https://dinopoloclub.com/games/mini-metro/) · [Azul](https://en.boardgamearena.com/gamepanel?game=azul) · [Balatro](https://www.playbalatro.com/) · [Colour and attention study](https://pubmed.ncbi.nlm.nih.gov/17324089/) · [W3C use of colour](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html)
+Mini Metro and Azul informed route legibility and piece contrast. Balatro informed the speed control and the small motion cues on cards. Its Friends of Jimbo deck customization inspired the option to switch between Rally's original illustrated decks. Rally’s table uses a teal felt texture with brass lines set outside the play area. The turn heading, marbles, bases, safe lanes, home trays, and CPU card backs share the same red, blue, green, and yellow seat colours. Numbered rings track selection order, and coral pulses mark trap hits. [Mini Metro](https://dinopoloclub.com/games/mini-metro/) · [Azul](https://en.boardgamearena.com/gamepanel?game=azul) · [Balatro](https://www.playbalatro.com/) · [Friends of Jimbo trailer](https://www.youtube.com/watch?v=qChMssQkk3M) · [Colour and attention study](https://pubmed.ncbi.nlm.nih.gov/17324089/) · [W3C use of colour](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html)
 
 ## Inspect the engine
 
