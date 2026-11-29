@@ -1,6 +1,6 @@
-# Jackaroo · The Inlay Circuit
+# Jackaroo Rally
 
-The Inlay Circuit is a single-player JavaFX adaptation of Jackaroo. You compete against three computer-controlled opponents to move all four marbles of your colour into your safe zone. The cards in your hand determine how far you can move and when you can disrupt an opponent. The project follows the German University in Cairo's CSEN 401 Computer Programming Lab specification for Spring 2025. [Game specification](docs/reference-cache/Game%20Description.md)
+Jackaroo Rally is a single-player JavaFX adaptation of Jackaroo. You compete against three computer-controlled opponents to move all four marbles of your colour into your safe zone. The cards in your hand determine how far you can move and when you can disrupt an opponent. The project follows the German University in Cairo's CSEN 401 Computer Programming Lab specification for Spring 2025. [Game specification](docs/reference-cache/Game%20Description.md)
 
 ## Run the game
 
@@ -13,6 +13,8 @@ powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ./Jackaroo/play.ps
 The first run downloads JavaFX 21 from Maven Central, checks the published checksums, and builds the application. The launcher sets the working directory to the one containing `Cards.csv`. Append `-BuildOnly` to compile without opening a window. On macOS or Linux with PowerShell 7, use `pwsh -NoProfile -File ./Jackaroo/play.ps1`. The launcher supports x64 Windows and x64 or ARM64 macOS and Linux. Linux requires a graphical session with GTK 3.
 
 Enter your name, select **Start match**, then choose a card from the hand at the bottom of the table. Select marbles on the board or with the marble picker. Use **Play card** to submit an action. The match log reports CPU moves, discards, and trap hits while the table shows who plays next.
+
+Press **F11** or **Alt+Enter** to toggle fullscreen. **Settings** is available from both the main menu and the match. Choose **1×**, **2×**, or **4×** game speed. At 1×, each CPU has 1.8 seconds before acting. The same speed setting controls visual transitions. The **How to play** button opens the same sectioned guide from either screen.
 
 ![Jackaroo table with a selected Seven, two numbered marbles, and the current turn sidebar](docs/screenshots/match-table.png)
 
@@ -50,7 +52,7 @@ The course specification includes the full card table and the exceptions for blo
 | **F** | Use an Ace or King from your hand to field a marble. |
 | **Ctrl/⌘ + 1–4** | During the human turn, field a marble for the numbered seat. This course demonstration shortcut bypasses card consumption and keeps the current turn. |
 
-The board shows all home and safe zones, the top card in the fire pit, and a marker where a trap was triggered. The seat list shows every player's colour, remaining hand size, and safe-zone progress. CPU hands and the deck remain concealed. The winner screen offers a rematch or a return to the main menu. The menu reserves **Sound settings** for a future audio feature.
+The board shows all home and safe zones, the top card in the fire pit, and a marker where a trap was triggered. The seat list shows every player's colour, remaining hand size, and safe-zone progress. CPU hands and the deck remain concealed. The winner screen offers a rematch or a return to the main menu. **Sound settings** is reserved in Settings for a future audio feature.
 
 ## Architecture
 
@@ -58,7 +60,7 @@ The board shows all home and safe zones, the top card in the fire pit, and a mar
 - **View.** The JavaFX menu and table render the board, hand, and status. Original JavaFX drawing code creates the inlays, track, and marbles. The layout scales to the desktop window.
 - **Controller.** `MatchController` translates mouse and keyboard input into model actions, paces CPU turns, and presents errors and match results. It cancels queued turns when leaving the current match.
 
-The visual direction uses Mini Metro's clarity of routes and Azul's emphasis on contrasting game pieces as broad references. NeoJackaroo's README provided a reference for organizing the course context and setup documentation. The Inlay Circuit uses original board artwork, layout, colours, and controls. [Mini Metro](https://dinopoloclub.com/games/mini-metro/) · [Azul](https://en.boardgamearena.com/gamepanel?game=azul) · [NeoJackaroo](https://github.com/Seif-Sedky/NeoJackaroo)
+The visual direction uses Mini Metro's clarity of routes and Azul's emphasis on contrasting game pieces as broad references. NeoJackaroo's README provided a reference for organizing the course context and setup documentation. Jackaroo Rally uses original board artwork, layout, colours, and controls. [Mini Metro](https://dinopoloclub.com/games/mini-metro/) · [Azul](https://en.boardgamearena.com/gamepanel?game=azul) · [NeoJackaroo](https://github.com/Seif-Sedky/NeoJackaroo)
 
 ## Inspect the engine
 
