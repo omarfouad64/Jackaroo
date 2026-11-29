@@ -18,6 +18,7 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextInputControl;
 import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyCombination;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
@@ -34,12 +35,14 @@ import model.player.CPU;
 import model.player.Marble;
 import model.player.Player;
 import view.GameView;
+import view.InfoPanels;
 import view.MenuView;
+import view.Playback;
 
 public final class MatchController implements GameView.Actions {
     private static final double WIDTH = 1280;
     private static final double HEIGHT = 800;
-    private static final Duration CPU_DELAY = Duration.millis(820);
+    private static final Duration CPU_DELAY = Duration.millis(1800);
     private static final List<KeyCode> SEAT_KEYS = List.of(KeyCode.DIGIT1, KeyCode.DIGIT2, KeyCode.DIGIT3, KeyCode.DIGIT4);
 
     private final Stage stage;
@@ -60,6 +63,7 @@ public final class MatchController implements GameView.Actions {
         }
     };
     private final PauseTransition wait = new PauseTransition(CPU_DELAY);
+    private final Playback playback = new Playback();
     private final ArrayDeque<String> journal = new ArrayDeque<>();
     private final ArrayList<Marble> marbles = new ArrayList<>();
     private Game game;
@@ -75,6 +79,9 @@ public final class MatchController implements GameView.Actions {
         this.stage = stage;
         surface.setManaged(false);
         surface.getTransforms().add(viewScale);
+        stage.setFullScreenExitKeyCombination(KeyCombination.NO_MATCH);
+        stage.setFullScreenExitHint("Press F11 or Alt+Enter to return to windowed mode.");
+        playback.bind(wait);
         wait.setOnFinished(event -> playAutomatedTurn());
         showMenu();
     }
@@ -90,6 +97,11 @@ public final class MatchController implements GameView.Actions {
     public void bindKeys(Scene scene) {
         scene.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
             KeyCode key = event.getCode();
+            if (key == KeyCode.F11 || (key == KeyCode.ENTER && event.isAltDown())) {
+                stage.setFullScreen(!stage.isFullScreen());
+                event.consume();
+                return;
+            }
             if (dismiss != null) {
                 if (key == KeyCode.ESCAPE) {
                     dismiss.run();
@@ -120,7 +132,7 @@ public final class MatchController implements GameView.Actions {
         dismiss = null;
         game = null;
         match = null;
-        surface.getChildren().setAll(new MenuView(this::start, this::showRules, stage::close, playerName));
+        surface.getChildren().setAll(new MenuView(this::start, this::showRules, this::showSettings, stage::close, playerName));
     }
 
     private void start(String name) {
@@ -233,14 +245,13 @@ public final class MatchController implements GameView.Actions {
 
     @Override
     public void showRules() {
-        notice("At the table",
-                "Race all four marbles to your own safe zone. Ace and King can field a marble from home with no selection. " +
-                "Use the card rank to move, or check the card for its special action. Safe entry requires an exact count." +
-                "\n\nSelect a card, then click the marbles in the order you want to use them. Click a selection again to remove it, " +
-                "or press Esc to clear. The marble picker also works with the keyboard. Seven can split its steps between two marbles." +
-                "\n\nPress F to field with an Ace or King. Ctrl/⌘ + 1–4 fields the indicated seat for board demonstrations. " +
-                "This demonstration shortcut does not consume a card or advance the turn.",
-                "Back", this::closeNotice, null, null);
+        panel("How to play", InfoPanels.guide(), 680, "Back", this::closeNotice, null, null);
+    }
+
+    @Override
+    public void showSettings() {
+        panel("Settings", InfoPanels.settings(playback.speed(), playback::setSpeed), 550,
+                "Done", this::closeNotice, null, null);
     }
 
     @Override
@@ -354,17 +365,22 @@ public final class MatchController implements GameView.Actions {
         refresh();
         if (game != null && dismiss == null && game.checkWin() == null
                 && (game.isTurnSkipped() || activePlayer() instanceof CPU)) {
-            wait.playFromStart();
+            wait.play();
         }
     }
 
     private void notice(String heading, String body, String primaryText, Runnable primary, String secondaryText, Runnable secondary) {
-        stop();
-        Label title = new Label(heading);
-        title.getStyleClass().add("notice-title");
         Label message = new Label(body);
         message.setWrapText(true);
         message.getStyleClass().add("notice-body");
+        panel(heading, message, 620, primaryText, primary, secondaryText, secondary);
+    }
+
+    private void panel(String heading, Node contents, double width,
+                       String primaryText, Runnable primary, String secondaryText, Runnable secondary) {
+        stop();
+        Label title = new Label(heading);
+        title.getStyleClass().add("notice-title");
         Button action = new Button(primaryText);
         action.setId("notice-primary");
         action.getStyleClass().add("primary");
@@ -387,9 +403,9 @@ public final class MatchController implements GameView.Actions {
             buttons.getChildren().add(alternative);
             dismiss = cancel;
         }
-        VBox panel = new VBox(16, title, message, buttons);
+        VBox panel = new VBox(16, title, contents, buttons);
         panel.getStyleClass().add("notice-panel");
-        panel.setMaxWidth(620);
+        panel.setMaxWidth(width);
         panel.setMaxHeight(Region.USE_PREF_SIZE);
         StackPane overlay = new StackPane(panel);
         overlay.setId("match-notice");
