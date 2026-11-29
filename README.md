@@ -127,8 +127,16 @@ If you hear a repeating sound while VS Code waits for a test launch, use **Help:
 ├── .agents.md                Workspace instructions
 ├── .vscode/                  Root workspace test configuration
 ├── docs/
+│   ├── documentation-workflow.md  Reusable documentation guide for other projects
 │   ├── reference-guide.md    Requirements mapped to code and tests
 │   └── reference-cache/      Searchable PDFs, figures and source fingerprints
+├── ref/                     Original course references
+│   ├── Game Description.pdf
+│   ├── CPU.java              Supplied CPU implementation
+│   ├── MS1/                  Model specification, CSV, tests and submission guide
+│   ├── MS2/                  Engine specification and tests
+│   ├── MS3/                  GUI checklist, submission and bonus guides
+│   └── Other/                AI policy, prompting guide and local team roster
 └── Jackaroo/
     ├── .project, .classpath  Java project and dependencies for Eclipse/JDT
     ├── Cards.csv             Runtime deck
@@ -137,19 +145,12 @@ If you hear a repeating sound while VS Code waits for a test launch, use **Help:
     ├── gui/
     │   ├── src/              JavaFX entry point, views, and controller
     │   └── resources/        Table and menu styles
-    ├── src/
-    │   ├── engine/           Game, turns and game manager interface
-    │   │   └── board/        Board operations, cells and safe zones
-    │   ├── model/            Colours, players, marbles, deck and card classes
-    │   ├── exception/        Selection and action exceptions
-    │   └── test/             Four supplied JUnit suites and live gameplay regressions
-    └── ref/
-        ├── Game Description.pdf
-        ├── CPU.java          Supplied CPU implementation
-        ├── MS1/              Model specification, CSV, tests and submission guide
-        ├── MS2/              Engine specification and tests
-        ├── MS3/              GUI checklist, submission and bonus guides
-        └── Other/            AI policy, prompting guide and local team roster
+    └── src/
+        ├── engine/           Game, turns and game manager interface
+        │   └── board/        Board operations, cells and safe zones
+        ├── model/            Colours, players, marbles, deck and card classes
+        ├── exception/        Selection and action exceptions
+        └── test/             Four supplied JUnit suites and live gameplay regressions
 ```
 
 ## Development workflow
@@ -175,6 +176,8 @@ Use `feat` for features, `fix` for corrections, `docs` for documentation, `test`
 
 ## References
 
-The reference guide links each part of the game to the course materials and explains the submission and AI-use constraints. The cache includes searchable summaries of the card-action table and both pages of the GUI checklist. The source roster and its conversion stay local. [Reference guide](docs/reference-guide.md) · [PDF cache and refresh instructions](docs/reference-cache/README.md)
+The original course materials live in `ref/`. The reference guide links them to the game and explains the submission and AI-use constraints. The cache includes searchable summaries of the card-action table and both pages of the GUI checklist. The source roster and its conversion stay local. [Original references](ref/) · [Reference guide](docs/reference-guide.md) · [PDF cache and refresh instructions](docs/reference-cache/README.md)
 
 The repository workflow also draws on OpenAI's prompting and instruction-discovery guides. [Codex best practices](https://learn.chatgpt.com/guides/best-practices) · [Custom instructions with AGENTS.md](https://learn.chatgpt.com/docs/agent-configuration/agents-md)
+
+Use the documentation workflow as a standalone handoff for an agent documenting another repository with a root-level `ref/` folder. [Reusable documentation workflow](docs/documentation-workflow.md)
