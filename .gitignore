@@ -6,6 +6,7 @@
 out/
 target/
 build/
+/Jackaroo/bin/
 
 # Course roster and its searchable local copy
 /Jackaroo/ref/Other/Updated Project Teams.pdf
