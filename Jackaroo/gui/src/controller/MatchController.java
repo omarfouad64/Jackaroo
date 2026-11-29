@@ -42,7 +42,8 @@ import view.Playback;
 public final class MatchController implements GameView.Actions {
     private static final double WIDTH = 1280;
     private static final double HEIGHT = 820;
-    private static final Duration CPU_DELAY = Duration.millis(1800);
+    private static final Duration CPU_DELAY = Duration.millis(3200);
+    private static final int LOG_LIMIT = 24;
     private static final List<KeyCode> SEAT_KEYS = List.of(KeyCode.DIGIT1, KeyCode.DIGIT2, KeyCode.DIGIT3, KeyCode.DIGIT4);
 
     private final Stage stage;
@@ -100,6 +101,9 @@ public final class MatchController implements GameView.Actions {
             if (key == KeyCode.F11 || (key == KeyCode.ENTER && event.isAltDown())) {
                 stage.setFullScreen(!stage.isFullScreen());
                 event.consume();
+                return;
+            }
+            if (scene.getFocusOwner() instanceof ComboBox<?> options && options.isShowing()) {
                 return;
             }
             if (dismiss != null) {
@@ -194,6 +198,7 @@ public final class MatchController implements GameView.Actions {
             return;
         }
         int oldSplit = game.getBoard().getSplitDistance();
+        PlayEffects before = PlayEffects.capture(game);
         try {
             game.deselectAll();
             game.selectCard(chosen);
@@ -206,7 +211,7 @@ public final class MatchController implements GameView.Actions {
             retry(invalidAction.getMessage() + "\n\nAdjust your selection, choose another card, or discard to pass.");
             return;
         }
-        completeTurn("You played " + cardName(chosen) + ".", game.getBoard().getTrapHits());
+        completeTurn(playedCard(activePlayer(), chosen, before), game.getBoard().getTrapHits());
     }
 
     @Override
@@ -250,7 +255,7 @@ public final class MatchController implements GameView.Actions {
 
     @Override
     public void showSettings() {
-        panel("Settings", InfoPanels.settings(playback.speed(), playback::setSpeed), 550,
+        panel("Settings", InfoPanels.settings(playback, playback::setSpeed), 550,
                 "Done", this::closeNotice, null, null);
     }
 
@@ -290,15 +295,21 @@ public final class MatchController implements GameView.Actions {
         if (game.isTurnSkipped()) {
             completeTurn(active.getName() + " skipped a turn after a discard.", List.of());
         } else if (active instanceof CPU cpu) {
+            PlayEffects before = PlayEffects.capture(game);
             try {
                 game.playPlayerTurn();
                 Card card = cpu.getSelectedCard();
-                String action = cpu.acted() ? " played " : " discarded ";
-                completeTurn(cpu.getName() + action + cardName(card) + ".", game.getBoard().getTrapHits());
+                String action = cpu.acted() ? playedCard(cpu, card, before)
+                        : cpu.getName() + " discarded " + cardName(card) + ".";
+                completeTurn(action, game.getBoard().getTrapHits());
             } catch (GameException failure) {
                 completeTurn(cpu.getName() + " could not complete an action and discarded a card.", List.of());
             }
         }
+    }
+
+    private String playedCard(Player player, Card card, PlayEffects before) {
+        return playerName(player) + " played " + cardName(card) + "." + before.describeChanges(game);
     }
 
     private void completeTurn(String action, List<TrapHit> traps) {
@@ -318,7 +329,9 @@ public final class MatchController implements GameView.Actions {
         lastTraps = traps;
         log(action);
         for (TrapHit hit : traps) {
-            log(colourName(hit.colour()) + " hit a trap at track cell " + (hit.trackIndex() + 1) + " and went home.");
+            Player player = game.getPlayers().stream().filter(candidate -> candidate.getColour() == hit.colour())
+                    .findFirst().orElseThrow();
+            log(playerName(player) + " hit a trap at track cell " + (hit.trackIndex() + 1) + " and went home.");
         }
         clearInput();
         status = nextStatus();
@@ -332,7 +345,7 @@ public final class MatchController implements GameView.Actions {
     }
 
     private void log(String text) {
-        if (journal.size() == 3) journal.removeLast();
+        if (journal.size() >= LOG_LIMIT) journal.removeLast();
         journal.addFirst(text);
     }
 
@@ -345,6 +358,10 @@ public final class MatchController implements GameView.Actions {
     private Player activePlayer() {
         return game.getPlayers().stream().filter(player -> player.getColour() == game.getActivePlayerColour())
                 .findFirst().orElseThrow();
+    }
+
+    private static String playerName(Player player) {
+        return player instanceof CPU ? player.getName() : "You";
     }
 
     private boolean interactive() {
@@ -372,6 +389,7 @@ public final class MatchController implements GameView.Actions {
     private void notice(String heading, String body, String primaryText, Runnable primary, String secondaryText, Runnable secondary) {
         Label message = new Label(body);
         message.setWrapText(true);
+        message.setMinHeight(Region.USE_PREF_SIZE);
         message.getStyleClass().add("notice-body");
         panel(heading, message, 620, primaryText, primary, secondaryText, secondary);
     }
@@ -412,7 +430,7 @@ public final class MatchController implements GameView.Actions {
         overlay.getStyleClass().add("notice-overlay");
         surface.getChildren().get(0).setDisable(true);
         surface.getChildren().add(overlay);
-        playback.reveal(panel, 0.6, 180);
+        playback.reveal(panel, 0.6, 380);
         action.requestFocus();
     }
 
@@ -430,7 +448,7 @@ public final class MatchController implements GameView.Actions {
 
     private void showPage(Node page) {
         surface.getChildren().setAll(page);
-        playback.reveal(page, 0.55, 260);
+        playback.reveal(page, 0.55, 480);
     }
 
     private static String cardName(Card card) {

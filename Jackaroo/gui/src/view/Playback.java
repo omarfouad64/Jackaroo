@@ -2,9 +2,15 @@ package view;
 
 import javafx.animation.Animation;
 import javafx.animation.FadeTransition;
+import javafx.animation.Interpolator;
+import javafx.animation.KeyFrame;
+import javafx.animation.KeyValue;
+import javafx.animation.Timeline;
 import javafx.beans.property.IntegerProperty;
 import javafx.beans.property.SimpleIntegerProperty;
 import javafx.scene.Node;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.skin.ComboBoxListViewSkin;
 import javafx.util.Duration;
 
 /** One rate for CPU thinking time and JavaFX animations in the current session. */
@@ -30,7 +36,38 @@ public final class Playback {
         var fade = new FadeTransition(Duration.millis(milliseconds), node);
         fade.setFromValue(startOpacity);
         fade.setToValue(1);
+        fade.setInterpolator(Interpolator.EASE_OUT);
         bind(fade);
         fade.play();
+    }
+
+    public <T> void animateDropdown(ComboBox<T> options) {
+        options.setSkin(new ComboBoxListViewSkin<>(options) {
+            private final Node list = getPopupContent();
+            private final Timeline opening = new Timeline(new KeyFrame(Duration.millis(360),
+                    new KeyValue(list.opacityProperty(), 1, Interpolator.EASE_OUT),
+                    new KeyValue(list.translateYProperty(), 0, Interpolator.EASE_OUT)));
+
+            {
+                bind(opening);
+            }
+
+            @Override
+            public void show() {
+                opening.stop();
+                list.setOpacity(0.55);
+                list.setTranslateY(-5);
+                super.show();
+                opening.play();
+            }
+
+            @Override
+            public void hide() {
+                super.hide();
+                opening.stop();
+                list.setOpacity(1);
+                list.setTranslateY(0);
+            }
+        });
     }
 }
