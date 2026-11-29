@@ -207,12 +207,13 @@ public final class GameView extends BorderPane {
         HBox.setHgrow(board, Priority.ALWAYS);
         setCenter(center);
 
-        VBox handPanel = new VBox(7, label("YOUR HAND", "section-label"), hand);
+        VBox handPanel = new VBox(9, label("YOUR HAND", "section-label"), hand);
         handPanel.setMinWidth(424);
         HBox buttons = new HBox(8, piecePicker, splitGroup, spacer(), play, discard, clear);
         buttons.setAlignment(Pos.CENTER_LEFT);
         VBox controls = new VBox(4, cardTitle, description, instruction, buttons);
         controls.getStyleClass().add("card-controls");
+        controls.setAlignment(Pos.CENTER_LEFT);
         controls.setMinHeight(Region.USE_PREF_SIZE);
         HBox.setHgrow(controls, Priority.ALWAYS);
         HBox footer = new HBox(15, handPanel, controls);
